@@ -31,13 +31,14 @@ async function discoverPool(apiKey) {
   }
 }
 
-async function callModel(apiKey, modelName, prompt, useSearch) {
+async function callModel(apiKey, modelName, prompt, useSearch, jsonMode) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
   const body = {
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: { maxOutputTokens: 8192, temperature: 0.4 }
+    generationConfig: { maxOutputTokens: 8192, temperature: jsonMode ? 0.25 : 0.45 }
   };
-  if (useSearch) body.tools = [{ google_search: {} }];
+  if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
+  if (useSearch && !jsonMode) body.tools = [{ google_search: {} }];
   const response = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Vercel Environment Variables içinde GEMINI_API_KEY tanımlı değil.' });
   }
   try {
-    const { prompt, model = 'auto', useSearch = false } = req.body || {};
+    const { prompt, model = 'auto', useSearch = false, jsonMode = false } = req.body || {};
     if (!prompt || typeof prompt !== 'string') {
       return res.status(400).json({ error: 'Prompt metni eksik.' });
     }
@@ -74,15 +75,15 @@ export default async function handler(req, res) {
     let lastErr = 'Gemini yanıt vermedi.';
 
     for (const modelName of candidates) {
-      let resp = await callModel(apiKey, modelName, prompt, useSearch);
+      let resp = await callModel(apiKey, modelName, prompt, useSearch, jsonMode);
 
       if (!resp.ok && (resp.status === 503 || resp.status === 500 || /high demand|overloaded|temporarily|unavailable/i.test(resp.data?.error?.message || ''))) {
         await sleep(1500);
-        resp = await callModel(apiKey, modelName, prompt, useSearch);
+        resp = await callModel(apiKey, modelName, prompt, useSearch, jsonMode);
       }
 
       if (!resp.ok && useSearch && (resp.status === 429 || /quota|search|tool|grounding/i.test(resp.data?.error?.message || ''))) {
-        resp = await callModel(apiKey, modelName, prompt, false);
+        resp = await callModel(apiKey, modelName, prompt, false, jsonMode);
       }
 
       if (resp.ok) {

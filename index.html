@@ -266,6 +266,9 @@
                 <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenile
               </button>
             </div>
+            <button id="igGeminiProBtn" class="w-full max-w-[340px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Gemini Pro'da Özel İllüstrasyon Üret
+            </button>
           </div>
           <div id="infographicDetails" class="space-y-3 text-sm"></div>
         </div>
@@ -592,13 +595,23 @@ Cenevizliler bu beyaz altını korsanlardan korumak için güneyde labirent kale
       tourHours: 12,
       igTheme: 'ege',
       igPhotoImg: null,
+      igPhotoIsCustom: false,
+      igPhotoCredit: '',
       igData: SAMPLE_INFOGRAPHIC,
       currentCard: SAMPLE_CARDS[0],
       lastPrompt: '',
       lastTruncated: false,
       folders: safeGet('bay_folders', ['Benelüks Turu', 'Ege Adaları', 'Lapland Turu', 'İtalya Turu', 'Genel']),
       savedCards: safeGet('bay_cards', SAMPLE_CARDS),
-      cache: safeGet('bay_cache', {}),
+      cache: (() => {
+        const VER = 'v3_deep_wiki_ig';
+        if (safeGet('bay_cache_ver', '') !== VER) {
+          safeSet('bay_cache', {});
+          safeSet('bay_cache_ver', VER);
+          return {};
+        }
+        return safeGet('bay_cache', {});
+      })(),
       activeFolder: 'Tümü',
       settings: (() => {
         const st = safeGet('bay_settings', { apiKey: '', model: 'auto', searchGrounding: false });
@@ -668,83 +681,194 @@ Cenevizliler bu beyaz altını korsanlardan korumak için güneyde labirent kale
     function buildPrompt(mod, query, depth, extra) {
       const quickRule = depth === 'quick'
         ? 'ACİL ÖZET MODU: Yalnızca 30 Saniyelik Saha Kartı (5-6 satır), 3 vurucu anekdot ve güncel saat/ücret/kritik saha uyarısını ver; uzun rapor yazma.'
-        : 'TAM DÖKÜM MODU: Hiçbir selamlama, giriş cümlesi veya kapanış sorusu yazma. Seçilen modülün tüm başlıklarını eksiksiz, net ve sahaya uygun dök.';
+        : 'TAM DÖKÜM MODU — REHBER DERİNLİK KURALI: Hiçbir selamlama, giriş cümlesi veya kapanış sorusu yazma. Profesyonel bir turist rehberinin otobüste ve sahada 15–30 dakika boyunca akıcı, yüksek kültürlü ve doyurucu anlatım yapabilmesi için HER BAŞLIĞI DERİNLEMESİNE AÇ. Asla 1–2 cümlelik kuru özetlerle geçiştirme! Her ana başlığın altında en az 1–2 dolu paragraf veya detaylı açıklamalı alt maddeler, somut tarihler, ölçüler, rakamlar, dönem bağlamı, insan hikayeleri ve sahada anlatılacak çarpıcı anekdotlar ver.';
 
-      const common = `Sen profesyonel bir turist rehberi asistanısın ("bAY Rehber Kokpiti - by Aytunç YILDIZ"). ${quickRule} Akıcı Türkçe kullan; mimari/sanat terimlerini ilk geçtiğinde kısaca açıkla. Gerçek bir Türk/Osmanlı bağlantısı varsa 2-3 cümleyle ekle, yoksa zorlama.`;
+      const common = `Sen profesyonel bir turist rehberi asistanısın ("bAY Rehber Kokpiti - by Aytunç YILDIZ"). ${quickRule} Akıcı, doğal ve sahaya uygun Türkçe kullan; mimari veya sanatsal terimleri (pandantif, uçan payanda, narteks, tromp, revak vb.) ilk geçtiğinde parantez içinde kısaca açıkla. Yalnızca gerçek tarihsel veya kültürel bir bağ varsa 2–4 cümlelik "Türk / Osmanlı Bağlantısı" ekle; gerçek bağ yoksa zorlama ve bu başlığı atla.`;
 
       if (mod === 'r') {
         const endH = calcEndTime(extra.start, extra.hours);
         return `${common}
+ROL: Yolları, park alanlarını ve operasyonel kısıtları çok iyi bilen uzman tur operatörü.
 MODÜL: TUR ÖN RAPORU (OTOBÜS LOJİSTİĞİ VE TAM PROGRAM).
 KRİTİK KURAL: Aşağıdaki tur programında kaç gün varsa (1. Gün, 2. Gün, 3. Gün, 4. Gün... SON GÜNE KADAR) **TÜM GÜNLERİN TAMAMINI** eksiksiz çıkar! ASLA sadece 1. günü verip durma, ASLA gün atlama veya "diğer günler benzer" diye özetleme!
-PLAN PENCERESİ: Normal gezi günleri için başlangıç ${extra.start}, toplam ${extra.hours} saatlik akış (Bitiş: ${endH}). Uçuş iniş/kalkış günlerinde programdaki gerçek uçuş saatlerini (ör. iniş 09:55 veya kalkış 10:40 + 3 saat havalimanı öncesi) baz al!
+PLAN PENCERESİ: Normal gezi günleri için başlangıç ${extra.start}, toplam ${extra.hours} saatlik akış (Bitiş: ${endH}). Uçuş iniş/kalkış günlerinde programdaki gerçek uçuş saatlerini (ör. iniş veya kalkış + havalimanı öncesi 3 saat) baz al!
 
 ZORUNLU RAPOR YAPISI:
 ### 1. Tur Genel Özeti, Uçuş & Lojistik Uyarılar
-- Toplam gün/gece, gidiş-dönüş uçuş saatleri (varsa), tahmini toplam otobüs km, dönem/mevsim özellikleri (gün ışığı süresi, kar/kış veya sıcak/trafik riski), sınır geçişi veya saat farkı varsa vurgula.
-### 2. Konaklama Oteli & Ekstra Turlar Özeti
-- Otel adı, konumu, havalimanı ve gezi noktalarına otobüs mesafesi/süresi, tüm ekstra turların fiyat ve operasyonel notları.
+- Toplam gün/gece, gidiş-dönüş uçuş saatleri (varsa), tahmini toplam otobüs km, dönem/mevsim özellikleri (gün ışığı süresi, kar/kış veya sıcak/trafik riski), resmi tatiller, grev/yol kapanması, sınır geçişi veya saat farkı varsa detaylı vurgula.
+### 2. Konaklama Otelleri Ön Bilgilendirmesi & Ekstra Turlar Özeti
+- Dosyada geçen her otelin adı, konumu, şehir merkezine/ilk durağa ve havalimanına otobüs mesafesi/süresi, otobüs yanaşma/park durumu ve tüm ekstra turların fiyat/operasyon notları.
 ### 3. Gün Bazlı Detaylı Akış (TÜM GÜNLER TEK TEK!)
-Her gün için ayrı alt başlık (#### 1. Gün ..., #### 2. Gün ..., #### 3. Gün ..., #### 4. Gün ...) ve altında şu Markdown tablosunu ver:
-| Saat Aralığı | Durak / Aktivite / Geçiş | Otobüs Süre & km | Mevcut vs. İdeal Süre | Rehber & Lojistik Notu (Mola / Sınır / Ekstra Tur) |
+Her gün için ayrı alt başlık (#### 1. Gün — Tarih | Günlük km | Mevsim/Trafik Notu) ve altında şu Markdown tablosunu ver:
+| Saat Aralığı | Durak / Aktivite / Geçiş | Otobüs Süre & km | Mevcut vs. İdeal Süre | Görülmesi Gerekenler & Lojistik Notu (Drop-off / ZTL / Mola / Ekstra Tur) |
 | :--- | :--- | :--- | :--- | :--- |
-(AB şoför kuralları: 4,5 saat sürüşte 45 dk mola, günlük azami 9 saat sürüş.)
-### 4. Kritik Darboğazlar, Ekstra Tur Katılmayanlar İçin Plan & B Planı
+(Tüm ulaşımı turist otobüsü hız sınırlarına ve AB şoför kurallarına göre hesapla: 4,5 saat sürüşte 45 dk mola, günlük azami 9 saat sürüş, ZTL/otobüs giriş izni ve indirme-bindirme noktaları.)
+### 4. Günün Darboğazları, Ekstra Tura Katılmayanlar İçin Plan & B Planı
+- Sıkışık duraklar, zaman kazandırılabilecek noktalar, tuvalet/yemek mola önerileri ve alternatif B planı.
 
 TUR PROGRAMI METNİ:
 ${extra.program || query}`;
       }
+
       if (mod === 'b') {
         return `${common}
-MODÜL: ÜLKE / BÖLGE REHBERİ. Konu: "${query}".
-En tepede **30 Saniyelik Saha Kartı** ver. Ülke ise: Coğrafya & Demografi, Kuruluş/Etimoloji/Kronolojik Tarihçe/Bayrak, Ekonomi & Turizm Özet Tablosu, Gastronomi (nerede ne yenir), Kültür, Gezilecek Yerler (saat & ücret tablosu — gitmeden resmi siteden teyit notuyla), varsa Türk/Osmanlı Bağlantısı, Az Bilinen İlginç Bilgiler. Şehir/kasaba ise: Nüfus & turist, Kuruluş/etimoloji, Tarihçe, Bayrak/arma, Gastronomi, Kültür, Gezilecek Yerler (saat/ücret/toplanma notu), varsa Türk/Osmanlı Bağlantısı, Anekdotlar.`;
+ROL: Ciddi, donanımlı ama gezgin tutkusuna sahip uzman tur rehberi.
+MODÜL: ÜLKE / BÖLGE / ŞEHİR REHBERİ. Konu: "${query}".
+
+ÖNCE EN TEPEDE: **30 Saniyelik Saha Kartı** (Konum/nüfus, en çarpıcı 1 özellik veya rekor, mutlaka görülmesi gereken 3 yer, en kritik saha uyarısı — 5-6 satır).
+
+Ardından konu **ÜLKE** ise şu 7 başlığı; **ŞEHİR / BÖLGE / KASABA / KÖY** ise şehir yapısını HER BAŞLIKTA EN AZ 1–2 DOLU PARAGRAF ve somut örneklerle eksiksiz yaz:
+
+**Ülke ise:**
+### 1. Coğrafya ve Demografi
+- Yüzölçümü, stratejik konum, güncel nüfus ve etnik/dilsel/dini demografi, komşular ve kara/deniz sınır uzunlukları, iklim, en yüksek dağ, en büyük göl ve en uzun nehir.
+### 2. Kuruluş, Etimoloji, Kronolojik Tarihçe ve Bayrak
+- İsmin kökeni (etimoloji), kurucu halklar, antik çağlardan orta çağlara ve modern döneme kadar kırılma anlarıyla detaylı kronolojik tarihçe, ulusal bayrak/arma ve renk-sembol anlamları.
+### 3. Ekonomi ve Turizm Özet Tablosu
+- Tek kompakt Markdown tablosunda (yıl belirterek): GSYH, kişi başı gelir, asgari ücret, ödemeler dengesi, ana ithalat/ihracat kalemleri, yaşam standardı, yıllık turist sayısı ve turizm geliri; altına 1 paragraf ekonomik karakter analizi.
+### 4. Gastronomi (Ne Yenir, Nerede Yenir?)
+- En meşhur yerel yemekler, tatlılar, sokak lezzetleri, yerel içecekler ve her birinin kısa hikayesi + nerede/hangi mahalle veya geleneksel mekan tipinde yenmesi gerektiği.
+### 5. Kültür ve Sosyal Yaşam
+- Gelenekler, sanat, müzik, festivaller, günlük yaşam ritmi, yerel görgü kuralları ve turistlerin dikkat etmesi gereken kültürel incelikler.
+### 6. Gezilecek Yerler ve Saha Notları
+- Ülkenin/bölgenin en önemli durakları: her biri için mimari/tarihi önem, anlatılacak kısa hikaye, genel ziyaret saatleri, tahmini giriş ücretleri (gitmeden resmi siteden teyit notuyla) ve grup lojistiği.
+### 7. Türk / Osmanlı Bağlantısı (gerçek bağ varsa) ve Az Bilinen İlginç Bilgiler
+- Yolcuların otobüste bayılacağı 5–6 şaşırtıcı, doğrulanabilir anekdot ve efsane.
+
+**Şehir / Bölge / Kasaba / Köy ise:**
+### 1. Temel Bilgiler ve Coğrafi Konum (güncel nüfus, yıllık turist sayısı, şehir dokusu)
+### 2. Kuruluş, Etimoloji ve Kurucu Halklar
+### 3. Kronolojik Tarihçe ve Bayrak / Arma Anlamı (dönem başlıklarıyla derin anlatım)
+### 4. Gastronomi (yöreye özgü lezzetler, içecekler ve nerede ne yenir/içilir)
+### 5. Kültür, Mahalle Ruhu ve Yerel Yaşam Tarzı
+### 6. Gezilecek Yerler ve Saha Lojistiği (her durak için mimari detay, tarihçe, önem derecesi, genel saat/ücret, grup toplanma ve fotoğraf noktası)
+### 7. Türk / Osmanlı Bağlantısı (varsa) ve İlginç Anekdotlar / Efsaneler (en az 5 vurucu hikaye).`;
       }
+
       if (mod === 'y') {
         return `${common}
-MODÜL: MİMARİ YAPILAR. Konu: "${query}".
-En tepede **30 Saniyelik Saha Kartı** ver. Ardından 8 zorunlu başlık: 1) Özelliği ve Önemi, 2) Yapım Tarihi ve Restorasyonlar, 3) Ölçüler, 4) Teknik ve Mühendislik Detayları, 5) Tarihsel Süreç, 6) Mimari Özellikler ve Mimarlar, 7) İlginç Bilgiler & (varsa) Türk/Osmanlı Bağlantısı, 8) Ziyaret, Güncel Durum & Saha Lojistiği (saat, ücret, UNESCO, whisper/yerel rehber zorunluluğu, grup kapısı, en iyi fotoğraf/toplanma noktası).`;
+ROL: Yüksek kültürlü mimar ve sanat tarihçisi.
+MODÜL: MİMARİ YAPILAR ANALİZİ. Konu: "${query}".
+
+ÖNCE EN TEPEDE: **30 Saniyelik Saha Kartı** (Yapım dönemi, mimari üslup ve mimar, en çarpıcı ölçü veya rekor, genel ziyaret/ücret durumu, kritik grup uyarısı).
+
+Ardından şu **8 ZORUNLU BAŞLIĞI** her biri en az 1–2 dolu paragraf olacak şekilde, teknik terimleri açıklayarak ve sahada anlatılacak hikayelerle eksiksiz yaz:
+### 1. Özelliği ve Önemi
+- Yapının temel işlevi, dünya/bölge mimarlık tarihindeki yeri ve onu benzersiz kılan sanatsal/kültürel yönler.
+### 2. Yapım Tarihi ve Restorasyonlar
+- Başlangıç ve bitiş tarihleri, yapım aşamaları, sonradan yapılan eklentiler, depremler/yangınlar ve geçirdiği kritik restorasyonlar.
+### 3. Ölçüler ve Sayısal Veriler
+- En, boy, toplam alan, kubbe/tavan yüksekliği, kubbe çapı, minare/kule yüksekliği, sütun sayısı veya kapasite gibi somut ölçüler (karşılaştırmalı anlatımla).
+### 4. Teknik ve Mühendislik Detayları
+- En yüksek nokta, taşıyıcı sistem, temel ve malzeme seçimi, statik çözümler, aydınlatma, havalandırma ve akustik mühendisliği (mühendislik dehasını yolcunun anlayacağı dilde açıkla).
+### 5. Tarihsel Süreç
+- Geçtiği dönemler, tanıklık ettiği büyük tarihi olaylar, taç giyme/tören/kuşatma gibi kırılma anları ve işlev değişimleri.
+### 6. Mimari Özellikler, Süsleme Programı ve Mimarlar
+- Mimari üslup (Klasik Osmanlı, Gotik, Barok, Rönesans vb.), cephe/iç mekan/süsleme detayları (çini, hat, vitray, fresk, heykel) ve mimar(lar)ın kısa biyografik dokunuşları ile bu eserin kariyerindeki yeri.
+### 7. İlginç Bilgiler, Anekdotlar ve (varsa) Türk / Osmanlı Bağlantısı
+- Yolcuların aklında kalacak 4–6 çarpıcı hikaye, efsane, gizli sembol veya az bilinen detay.
+### 8. Ziyaret, Güncel Durum ve Saha Lojistiği
+- Genel ziyaret saatleri ve ücret durumu (resmi teyit notuyla), yıllık ziyaretçi yoğunluğu, UNESCO statüsü, devam eden restorasyon notu, kulaklık (whisper) / yerel rehber / kıyafet kuralları, grup giriş kapısı, en iyi fotoğraf açısı ve grup toplanma noktası.`;
       }
+
       if (mod === 'm') {
         return `${common}
+ROL: Müze uzmanı ve sanat tarihçisi (kuru liste değil, hikayeleştirilmiş, canlı ve sürükleyici anlatım).
 MODÜL: MÜZE VE TEMALI YERLER. Konu: "${query}".
-En tepede **30 Saniyelik Saha Kartı** ver. Ardından hikayeleştirilmiş 7 başlık: 1) Mimari & Sanatsal Özellikler, 2) Tarihçe, 3) Kurucu/İsim Kaynağı, 4) İç Plan & Grupla İdeal Rota, 5) İkonik Eserler & Salonlar, 6) Koleksiyon Özeti & (varsa) Türk/Osmanlı Bağlantısı, 7) Operasyonel & Grup Detayları Tablosu (ücretler, online slot/randevu, müze kart, kapalı günler, güvenlik, whisper/yerel rehber kuralı).`;
+
+ÖNCE EN TEPEDE: **30 Saniyelik Saha Kartı** (Tema ve kuruluş yılı, ideal gezme süresi, kaçırılmayacak 3 ikonik eser/durak, genel ücret/kapalı gün, randevu/grup kuralı).
+
+Ardından şu **7 ZORUNLU BAŞLIĞI** derinlemesine, hikayeleştirerek ve eksiksiz yaz:
+### 1. Mimari ve Sanatsal Özellikler
+- Binanın tasarımı, mimari stili, mekan atmosferi ve müze mimarisinin eserlerle kurduğu ilişki.
+### 2. Tarihçe
+- Kuruluştan günümüze binanın ve müzenin dönüşümü, geçirdiği büyük genişleme veya yenileme evreleri.
+### 3. Kurucu / İsim Kaynağı
+- Bir şahıs adıysa kapsamlı biyografisi ve koleksiyon tutkusu; değilse ismin etimolojik kökeni ve verilme nedeni.
+### 4. İç Plan ve Grupla İdeal Sergileme Rotası
+- Kat planı, kanat/salon içerikleri, kalabalıktan kaçınarak grupla 1,5–2 saatlik ideal gezme sırası ve yönlendirme ipuçları.
+### 5. İkonik Eserler ve Duraklar (Hikayeleştirilmiş)
+- Müzenin en önemli 6–8 eserini/durağını tek tek ele al: sanatçısı, yılı, bulunduğu kat/salon, neden başyapıt sayıldığı ve grubun önünde anlatılacak sürükleyici hikayesi.
+### 6. Koleksiyon Genel Bilgisi ve (varsa) Türk / Osmanlı Bağlantısı
+- Koleksiyonun toplam kapsamı, dönem dağılımı ve varsa Türk/Osmanlı eserleri veya tarihsel bağlantılar.
+### 7. Operasyonel ve Grup Detayları (Tablo)
+- Markdown tablosu halinde: Genel giriş ücretleri (yetişkin/indirimli/grup — resmi siteden teyit notuyla), online randevu/slot zorunluluğu, müze kart/şehir kartı geçerliliği, açılış-kapanış saatleri ve kapalı günler, güvenlik kuralları (çanta/vestiyer/fotoğraf), kulaklık (whisper) ve yerel lisanslı rehber zorunluluğu.`;
       }
+
       if (mod === 'k') {
         return `${common}
-MODÜL: TARİHSEL KİŞİLER. Konu: "${query}".
-En tepede **30 Saniyelik Saha Kartı** ver. Ardından 6 başlık: 1) Kimlik Bilgileri (doğum/ölüm tarih-yer, unvanlar), 2) Soy Ağacı & Yetişme Ortamı, 3) Kronolojik Hayat Hikayesi, 4) Başarılar/Eserler, 5) Tarihsel Etki & Dönüm Noktaları, 6) Katkılar, Kalıcı Miras & (varsa) Türk/Osmanlı Bağlantısı.`;
+ROL: Akademik, nesnel, kanıta dayalı ama anlatımı güçlü uzman tarih profesörü.
+MODÜL: TARİHSEL KİŞİLER BİYOGRAFİSİ. Konu: "${query}".
+
+ÖNCE EN TEPEDE: **30 Saniyelik Saha Kartı** (Doğum-ölüm yılı ve yeri, ana unvanı/alanı, tarihe geçtiği 1 kırılma anı, en ünlü eseri veya mirası).
+
+Ardından şu **6 ZORUNLU BAŞLIĞI** derin, akıcı ve sahada anlatılabilir şekilde eksiksiz yaz:
+### 1. Kimlik Bilgileri
+- Doğum ve ölüm yeri/tarihleri (tartışmalı tarihler varsa belirterek), asıl adı, unvanları, lakapları ve yaşadığı çağın kısa panoraması.
+### 2. Soy Ağacı, Kökler ve Yetişme Ortamı
+- Aile geçmişi, sosyal sınıfı, aldığı eğitim, hocaları ve karakterini şekillendiren tarihsel/coğrafi çevre.
+### 3. Kronolojik Hayat Hikayesi
+- Çocukluk, gençlik, yükseliş/olgunluk ve son yıllar şeklinde dönem alt başlıklarıyla tutarlı, akıcı ve detaylı biyografi.
+### 4. Başarılar, Eserler ve Kilometre Taşları
+- En önemli eserleri, reformları, zaferleri, keşifleri veya sanat yapıtları (tarihleri ve somut etkileriyle).
+### 5. Tarihsel Etki, Rakipler ve Dönüm Noktaları
+- Hayatındaki kritik dönemeçler, çağdaşlarıyla ilişkileri/çatışmaları ve bu olaylardaki rolünün derinlemesine analizi.
+### 6. Katkılar, Kalıcı Miras, Anekdotlar ve (varsa) Türk / Osmanlı Bağlantısı
+- Günümüze ulaşan mirası, sahada anlatılacak 3–4 çarpıcı kişisel anekdot ve varsa Türk/Osmanlı tarihiyle kesişen yönleri.`;
       }
+
       if (mod === 'h') {
         return `${common}
+ROL: Araştırmacı saha gazetecisi ve operasyon danışmanı.
 MODÜL: SAHA LOJİSTİĞİ, YEREL GÜNDEM VE DÜKKAN SAATLERİ BÜLTENİ. Konu: "${query}".
 (Not: Canlı 4 günlük hava durumu tablosu uygulama tarafından Open-Meteo'dan ayrıca eklenecektir, hava durumu uydurma.)
-Şu 4 başlığı eksiksiz ve sahaya yararlı şekilde yaz:
-1) **Acil Saha & Güvenlik Kontrol Listesi:** Bu destinasyonda turistleri en çok etkileyen tipik grev/ulaşım riskleri, yankesicilik/dolandırıcılık sıcak noktaları ve dikkat edilecek yerel kurallar.
-2) **Ticari Çalışma Saatleri:** Dükkan, mağaza, AVM, eczane ve marketlerin hafta içi, Cumartesi, Pazar ve varsa öğle arası (siesta) açılış-kapanış düzeni.
-3) **Mevsimsel Resmi Tatiller, Festivaller & Kalabalık Dönemler:** Yıl içindeki kritik tatil/kapanma günleri ve rehberin gitmeden yerel belediye/ulaşım sitesinden kontrol etmesi gereken 2-3 resmi kaynak.
-4) **Yerel Basın & Anlık Ulaşım Takip Kanalları:** Bu şehirde grev, yol kapanması ve son dakika haberleri için rehberin bakması gereken en güvenilir 3 yerel haber/ulaşım sitesi.`;
+
+Şu 4 başlığı sahadaki bir rehberin işini doğrudan görecek derinlikte ve somut detaylarla yaz:
+### 1. Acil Saha, Ulaşım & Güvenlik Kontrol Listesi
+- Bu destinasyonda turistleri ve otobüs gruplarını en çok etkileyen grev/ulaşım riskleri, otobüs giriş kısıtları, yankesicilik/dolandırıcılık sıcak noktaları ve yerel güvenlik/davranış kuralları.
+### 2. Ticari Çalışma Saatleri & Alışveriş Düzeni
+- Dükkan, mağaza, AVM, eczane, restoran ve marketlerin hafta içi, Cumartesi, Pazar ve varsa öğle arası (siesta) düzeni; kart/nakit ve bahşiş kültürü.
+### 3. Mevsimsel Resmi Tatiller, Festivaller & Kalabalık Dönemler
+- Yıl içindeki kritik kapanma günleri, büyük festivaller ve kalabalık saat yönetimi.
+### 4. Yerel Basın & Anlık Ulaşım Takip Kanalları
+- Rehberin gitmeden önce grev, yol kapanması ve son dakika gelişmeleri için kontrol etmesi gereken en güvenilir 3–4 yerel haber, belediye ve toplu taşıma kaynağı.`;
       }
+
       if (mod === 's') {
         return `${common}
-MODÜL: SAHA / MİKROFON ANLATIMI (2-3 DAKİKALIK KONUŞMA METNİ). Konu: "${query}".
-Doğrudan otobüste veya yapının önünde yüksek sesle okunacak doğal konuşma metni yaz: 1) Açılış Kancası (15 sn), 2) Ana Hikaye Akışı (90-120 sn, 2-3 vurucu sayı ve insan hikayesi), 3) Türk/Osmanlı Köprüsü (gerçek bağ varsa, 15-20 sn), 4) Şu An Bakılacak Detay & En İyi Fotoğraf Açısı, 5) Akılda Kalıcı Kapanış Cümlesi.`;
+ROL: Karizmatik, hikaye anlatıcılığı güçlü, deneyimli saha rehberi.
+MODÜL: SAHA / MİKROFON ANLATIMI (2–3 DAKİKALIK YÜKSEK SESLE KONUŞMA METNİ, YAKLAŞIK 400–550 KELİME). Konu: "${query}".
+
+Doğrudan otobüs mikrofonundan veya yapının önünde gruba yüksek sesle okunacak, samimi, ritmik ve doğal bir konuşma metni yaz (kuru ansiklopedi dili kullanma, "sevgili misafirler / arkadaşlar" doğal hitabıyla ak):
+### 1. Açılış Kancası (15–20 sn)
+- Yolcuların dikkatini anında toplayan şaşırtıcı bir soru, rekor veya gözlerinin önüne sahne getiren açılış.
+### 2. Ana Hikaye Akışı (90–120 sn)
+- Kronolojiye boğmadan 2–3 vurucu sayı, canlı insan hikayesi, dönemin atmosferi ve unutulmaz bir anekdotla akıcı anlatım.
+### 3. Türk / Osmanlı Köprüsü (gerçek bağ varsa, 15–20 sn)
+- Bizim tarihimizle veya kültürümüzle kurulan doğal, abartısız köprü.
+### 4. Şu An Bakılacak Detay & En İyi Fotoğraf Açısı
+- "Şimdi başınızı kaldırıp sağ üst cepheye / kubbeye bakın..." şeklinde grubun tam o an gözüyle görebileceği somut bir detay ve en iyi fotoğraf açısı.
+### 5. Akılda Kalıcı Kapanış Cümlesi
+- Grubu serbest zamana veya bir sonraki durağa keyifle bağlayan tek vurucu kapanış cümlesi.`;
       }
+
       if (mod === 'i') {
-        return `Sen sanat tarihçisi ve turist rehberisin. "${query}" hakkında yolcular için 9:16 dikey Türkçe infografik verisi üret.
-SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
+        return `Sen sanat tarihçisi ve profesyonel turist rehberisin. "${query}" hakkında yolculara WhatsApp'tan paylaşılacak 9:16 dikey Türkçe infografik kartı verisi üret.
+YAZIM HATASI YAPMA (ör. "Kalfalık" doğru, "Kalfazlık" yanlış). Tüm ifadeler doğru, akıcı ve net Türkçe olsun.
+SADECE geçerli saf JSON nesnesi döndür:
 {
   "title": "BÜYÜK HARF KISA BAŞLIK (max 24 karakter)",
-  "subtitle": "ALT BAŞLIK • KISA TANIM (max 42 karakter)",
-  "era": "DÖNEM / YIL BİLGİSİ (max 32 karakter)",
-  "heroLabel": "EN ÇARPICI TEK İSTATİSTİK (max 28 karakter)",
+  "subtitle": "ALT BAŞLIK • ŞEHİR / KISA TANIM (max 48 karakter)",
+  "era": "DÖNEM / YAPIM YILI BİLGİSİ (max 36 karakter)",
+  "heroLabel": "EN ÇARPICI TEK İSTATİSTİK VEYA REKOR (max 34 karakter)",
   "boxes": [
-    {"label": "2-3 KELİME BAŞLIK", "value": "Tek cümlelik net, özlü Türkçe bilgi (max 85 karakter)"},
-    {"label": "2-3 KELİME BAŞLIK", "value": "..."},
-    {"label": "2-3 KELİME BAŞLIK", "value": "..."},
-    {"label": "2-3 KELİME BAŞLIK", "value": "..."},
-    {"label": "2-3 KELİME BAŞLIK", "value": "..."}
+    {"label": "MİMAR & DÖNEM", "value": "Net, özlü ve bilgi dolu 1-2 cümle Türkçe açıklama (max 110 karakter)"},
+    {"label": "ÖLÇÜ & MÜHENDİSLİK", "value": "Somut rakamlı çarpıcı mimari/teknik detay (max 110 karakter)"},
+    {"label": "TARİHSEL ÖNEM", "value": "Yapıyı eşsiz kılan tarihsel rol ve miras (max 110 karakter)"},
+    {"label": "GİZLİ DETAY / ANEKDOT", "value": "Yolcuların bayılacağı şaşırtıcı hikaye veya detay (max 110 karakter)"},
+    {"label": "SAHA & FOTOĞRAF İPUCU", "value": "En iyi fotoğraf açısı veya ziyaret önerisi (max 110 karakter)"}
   ],
-  "footerNote": "Kısa saha / ziyaret ipucu (max 70 karakter)"
+  "footerNote": "Kısa ziyaret veya saha ipucu (max 72 karakter)"
 }`;
       }
       return query;
@@ -850,116 +974,199 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
       ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
       ctx.save();
-      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.08; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(W / 2, 420, 340, 0, Math.PI * 2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(W / 2, 420, 260, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.08; ctx.lineWidth = 2;
+      ctx.strokeRect(36, 36, W - 72, H - 72);
       ctx.restore();
 
       ctx.save();
-      drawRoundRect(ctx, 90, 72, W - 180, 56, 28);
+      drawRoundRect(ctx, 110, 64, W - 220, 52, 26);
       ctx.fillStyle = th.cardBg; ctx.fill();
       ctx.strokeStyle = th.border; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = th.accent; ctx.font = '700 24px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(String(d.era || 'TARİH & MİMARİ REHBERİ').toUpperCase(), W / 2, 108);
+      ctx.fillStyle = th.accent; ctx.font = '700 22px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(d.era || 'TARİH & MİMARİ REHBERİ').toUpperCase().slice(0, 42), W / 2, 98);
       ctx.restore();
 
-      ctx.fillStyle = th.text; ctx.textAlign = 'center'; ctx.font = '800 66px Inter, sans-serif';
-      ctx.fillText(String(d.title || 'YAPI REHBERİ').slice(0, 26), W / 2, 212);
-      ctx.fillStyle = th.muted; ctx.font = '600 26px Inter, sans-serif';
-      ctx.fillText(String(d.subtitle || '').slice(0, 52), W / 2, 262);
+      const titleStr = String(d.title || 'YAPI REHBERİ').toUpperCase().slice(0, 28);
+      ctx.fillStyle = th.text; ctx.textAlign = 'center';
+      ctx.font = titleStr.length > 20 ? '800 54px Inter, sans-serif' : '800 64px Inter, sans-serif';
+      ctx.fillText(titleStr, W / 2, 194);
+      ctx.fillStyle = th.muted; ctx.font = '600 25px Inter, sans-serif';
+      ctx.fillText(String(d.subtitle || '').slice(0, 58), W / 2, 240);
 
-      const heroX = 90, heroY = 305, heroW = W - 180, heroH = 380;
+      const heroX = 80, heroY = 278, heroW = W - 160, heroH = 430;
       ctx.save();
-      drawRoundRect(ctx, heroX, heroY, heroW, heroH, 32);
+      drawRoundRect(ctx, heroX, heroY, heroW, heroH, 30);
       ctx.clip();
-      if (state.igPhotoImg) {
+      if (state.igPhotoImg && state.igPhotoImg.width > 0) {
         const img = state.igPhotoImg;
         const scale = Math.max(heroW / img.width, heroH / img.height);
         const dw = img.width * scale, dh = img.height * scale;
         ctx.drawImage(img, heroX + (heroW - dw) / 2, heroY + (heroH - dh) / 2, dw, dh);
-        const overlay = ctx.createLinearGradient(0, heroY + 180, 0, heroY + heroH);
-        overlay.addColorStop(0, 'rgba(0,0,0,0)'); overlay.addColorStop(1, 'rgba(0,0,0,0.72)');
+        const overlay = ctx.createLinearGradient(0, heroY + 190, 0, heroY + heroH);
+        overlay.addColorStop(0, 'rgba(0,0,0,0)');
+        overlay.addColorStop(1, 'rgba(7,11,20,0.78)');
         ctx.fillStyle = overlay; ctx.fillRect(heroX, heroY, heroW, heroH);
+        if (state.igPhotoCredit) {
+          ctx.fillStyle = 'rgba(255,255,255,0.78)';
+          ctx.font = '500 17px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(state.igPhotoCredit, heroX + heroW - 24, heroY + 34);
+        }
       } else {
         const hg = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
-        hg.addColorStop(0, th.accent); hg.addColorStop(1, th.bg1);
-        ctx.fillStyle = hg; ctx.globalAlpha = 0.25; ctx.fillRect(heroX, heroY, heroW, heroH); ctx.globalAlpha = 1;
-        ctx.strokeStyle = th.accent; ctx.lineWidth = 4;
-        for (let k = -2; k <= 2; k++) {
-          const cx = W / 2 + k * 110, topY = heroY + 75 + Math.abs(k) * 32;
-          ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx - 28, heroY + heroH - 95); ctx.lineTo(cx + 28, heroY + heroH - 95); ctx.closePath(); ctx.stroke();
+        hg.addColorStop(0, '#0f172a'); hg.addColorStop(1, '#1e293b');
+        ctx.fillStyle = hg; ctx.fillRect(heroX, heroY, heroW, heroH);
+        ctx.strokeStyle = 'rgba(56,189,248,0.16)'; ctx.lineWidth = 1.5;
+        for (let gx = heroX + 60; gx < heroX + heroW; gx += 60) {
+          ctx.beginPath(); ctx.moveTo(gx, heroY); ctx.lineTo(gx, heroY + heroH); ctx.stroke();
         }
-        ctx.beginPath(); ctx.arc(W / 2, heroY + 215, 76, Math.PI, 0); ctx.strokeStyle = th.gold; ctx.lineWidth = 5; ctx.stroke();
+        for (let gy = heroY + 60; gy < heroY + heroH; gy += 60) {
+          ctx.beginPath(); ctx.moveTo(heroX, gy); ctx.lineTo(heroX + heroW, gy); ctx.stroke();
+        }
+        const initials = titleStr.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('');
+        ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.font = '800 170px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(initials || 'AY', W / 2, heroY + 245);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '700 30px Inter, sans-serif';
+        ctx.fillText(titleStr, W / 2, heroY + 210);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '500 22px Inter, sans-serif';
+        ctx.fillText('Kendi fotoğrafınızı yukarıdan yükleyebilirsiniz', W / 2, heroY + 258);
       }
       ctx.restore();
 
-      drawRoundRect(ctx, heroX, heroY, heroW, heroH, 32);
+      drawRoundRect(ctx, heroX, heroY, heroW, heroH, 30);
       ctx.strokeStyle = th.border; ctx.lineWidth = 3; ctx.stroke();
 
-      drawRoundRect(ctx, W / 2 - 280, heroY + heroH - 68, 560, 50, 25);
-      ctx.fillStyle = th.bg1; ctx.fill(); ctx.strokeStyle = th.accent; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = th.gold; ctx.font = '800 24px Inter, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(String(d.heroLabel || 'ÖNE ÇIKAN DETAY'), W / 2, heroY + heroH - 35);
+      drawRoundRect(ctx, W / 2 - 310, heroY + heroH - 66, 620, 48, 24);
+      ctx.fillStyle = 'rgba(7, 11, 20, 0.88)'; ctx.fill();
+      ctx.strokeStyle = th.gold; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.font = '800 23px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(d.heroLabel || 'ÖNE ÇIKAN DETAY').slice(0, 38), W / 2, heroY + heroH - 34);
 
       const boxes = (d.boxes || []).slice(0, 5);
-      const startY = 740, boxH = 174, gap = 26;
+      const startY = 746, boxH = 172, gap = 22;
       if (boxes.length) {
         ctx.strokeStyle = th.accent; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(138, heroY + heroH);
-        ctx.lineTo(138, startY + (boxes.length - 1) * (boxH + gap) + boxH / 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(126, heroY + heroH);
+        ctx.lineTo(126, startY + (boxes.length - 1) * (boxH + gap) + boxH / 2); ctx.stroke();
       }
 
       boxes.forEach((b, idx) => {
-        const y = startY + idx * (boxH + gap), bx = 188, bw = W - 278;
-        ctx.beginPath(); ctx.arc(138, y + boxH / 2, 24, 0, Math.PI * 2);
+        const y = startY + idx * (boxH + gap), bx = 176, bw = W - 256;
+        ctx.beginPath(); ctx.arc(126, y + boxH / 2, 23, 0, Math.PI * 2);
         ctx.fillStyle = th.accent; ctx.fill();
         ctx.fillStyle = '#071326'; ctx.font = '800 24px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(String(idx + 1), 138, y + boxH / 2 + 8);
+        ctx.fillText(String(idx + 1), 126, y + boxH / 2 + 8);
         ctx.strokeStyle = th.accent; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(162, y + boxH / 2); ctx.lineTo(bx - 6, y + boxH / 2); ctx.stroke();
-        drawRoundRect(ctx, bx, y, bw, boxH, 24);
+        ctx.beginPath(); ctx.moveTo(149, y + boxH / 2); ctx.lineTo(bx - 6, y + boxH / 2); ctx.stroke();
+        drawRoundRect(ctx, bx, y, bw, boxH, 22);
         ctx.fillStyle = th.cardBg; ctx.fill(); ctx.strokeStyle = th.border; ctx.lineWidth = 2; ctx.stroke();
-        ctx.textAlign = 'left'; ctx.fillStyle = th.accent; ctx.font = '800 25px Inter, sans-serif';
-        ctx.fillText(String(b.label || '').toUpperCase(), bx + 32, y + 48);
-        ctx.fillStyle = th.text; ctx.font = '500 28px Inter, sans-serif';
-        wrapCanvasText(ctx, b.value || '', bx + 32, y + 92, bw - 64, 38, 2);
+        ctx.textAlign = 'left'; ctx.fillStyle = th.accent; ctx.font = '800 23px Inter, sans-serif';
+        ctx.fillText(String(b.label || '').toUpperCase().slice(0, 34), bx + 28, y + 42);
+        ctx.fillStyle = th.text; ctx.font = '500 25px Inter, sans-serif';
+        wrapCanvasText(ctx, b.value || '', bx + 28, y + 80, bw - 56, 33, 3);
       });
 
       if (d.footerNote) {
-        ctx.fillStyle = th.muted; ctx.textAlign = 'center'; ctx.font = '600 24px Inter, sans-serif';
-        ctx.fillText(String(d.footerNote), W / 2, 1745);
+        ctx.fillStyle = th.muted; ctx.textAlign = 'center'; ctx.font = '600 22px Inter, sans-serif';
+        ctx.fillText(String(d.footerNote).slice(0, 78), W / 2, 1752);
       }
 
-      drawRoundRect(ctx, 290, 1790, 500, 76, 38);
-      ctx.fillStyle = 'rgba(7, 11, 20, 0.92)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+      drawRoundRect(ctx, 290, 1792, 500, 74, 37);
+      ctx.fillStyle = 'rgba(7, 11, 20, 0.94)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
       ctx.textAlign = 'left';
-      ctx.font = 'italic 800 32px Inter, sans-serif'; ctx.fillStyle = '#0ea5e9'; ctx.fillText('b', 345, 1839);
-      ctx.font = '800 30px Inter, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText('AY', 368, 1839);
-      ctx.font = '600 24px Inter, sans-serif'; ctx.fillStyle = '#bae6fd'; ctx.fillText('•  by Aytunç YILDIZ', 428, 1837);
-
-      const det = document.getElementById('infographicDetails');
-      det.innerHTML = `
-        <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700 space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">${escapeHtml(d.era || '')}</div>
-          <h3 class="text-lg font-extrabold">${escapeHtml(d.title || '')}</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(d.subtitle || '')}</p>
-        </div>
-        <div class="space-y-2">
-          ${boxes.map((b, i) => `
-            <div class="p-3 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 flex gap-3 items-start">
-              <span class="w-6 h-6 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
-              <div>
-                <div class="text-xs font-bold text-sky-700 dark:text-sky-300">${escapeHtml(b.label)}</div>
-                <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">${escapeHtml(b.value)}</div>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        ${d.footerNote ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-700 dark:text-amber-300">${escapeHtml(d.footerNote)}</div>` : ''}
-      `;
+      ctx.font = 'italic 800 32px Inter, sans-serif'; ctx.fillStyle = '#0ea5e9'; ctx.fillText('b', 345, 1840);
+      ctx.font = '800 30px Inter, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText('AY', 368, 1840);
+      ctx.font = '600 24px Inter, sans-serif'; ctx.fillStyle = '#bae6fd'; ctx.fillText('•  by Aytunç YILDIZ', 430, 1838);
     }
 
-    // ---------- TIME CALC ----------
+    function loadImageSafe(src) {
+      return new Promise((resolve) => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        if (!src.startsWith('data:')) img.crossOrigin = 'anonymous';
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function fetchWikiLandmarkPhoto(query) {
+      const cleanQ = String(query || '').trim();
+      if (!cleanQ) return null;
+      const isHostedHttp = location.protocol === 'https:' && !location.hostname.includes('googleusercontent') && !location.hostname.includes('sandbox');
+
+      if (isHostedHttp) {
+        try {
+          const r = await fetch(`/api/wiki-photo?q=${encodeURIComponent(cleanQ)}`);
+          if (r.ok) {
+            const d = await r.json();
+            if (d && (d.dataUrl || d.imageUrl)) {
+              const img = await loadImageSafe(d.dataUrl || d.imageUrl);
+              if (img) return { img, credit: d.credit || 'Wikimedia Commons' };
+            }
+          }
+        } catch (e) {}
+      }
+
+      for (const lang of ['tr', 'en']) {
+        try {
+          const sUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleanQ)}&srlimit=1&format=json&origin=*`;
+          const sr = await fetch(sUrl);
+          if (!sr.ok) continue;
+          const sd = await sr.json();
+          const title = sd?.query?.search?.[0]?.title;
+          if (!title) continue;
+          const pUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(title)}&prop=pageimages&pithumbsize=1200&format=json&origin=*`;
+          const pr = await fetch(pUrl);
+          if (!pr.ok) continue;
+          const pd = await pr.json();
+          const pages = pd?.query?.pages || {};
+          const firstPage = Object.values(pages)[0];
+          const src = firstPage?.thumbnail?.source;
+          if (src) {
+            const img = await loadImageSafe(src);
+            if (img) return { img, credit: `Fotoğraf: Wikipedia (${lang.toUpperCase()})` };
+          }
+        } catch (e) {}
+      }
+      return null;
+    }
+
+    function parseInfographicJson(finalText, raw) {
+      const cleaned = String(finalText || '')
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/i, '')
+        .trim();
+      try {
+        const match = cleaned.match(/\{[\s\S]*\}/);
+        const obj = JSON.parse(match ? match[0] : cleaned);
+        if (obj && obj.title && Array.isArray(obj.boxes) && obj.boxes.length > 0) {
+          return obj;
+        }
+      } catch (e) {}
+
+      const pick = (key, fb) => {
+        const m = cleaned.match(new RegExp(`"${key}"\\s*:\\s*"([^"]+)"`));
+        return m ? m[1] : fb;
+      };
+      const boxes = [];
+      const boxRe = /"label"\s*:\s*"([^"]+)"\s*,\s*"value"\s*:\s*"([^"]+)"/g;
+      let bm;
+      while ((bm = boxRe.exec(cleaned)) !== null && boxes.length < 5) {
+        boxes.push({ label: bm[1], value: bm[2] });
+      }
+      return {
+        title: pick('title', raw.toUpperCase().slice(0, 26)),
+        subtitle: pick('subtitle', 'TURİST REHBERİ 9:16 BİLGİ KARTI'),
+        era: pick('era', 'MİMARİ & TARİH ÖZETİ'),
+        heroLabel: pick('heroLabel', raw.toUpperCase().slice(0, 32)),
+        boxes: boxes.length ? boxes : [
+          { label: 'GENEL ÖZET', value: 'Veri işlenirken kısa bir kesinti oldu. Yenile butonuna basarak tekrar oluşturabilirsiniz.' }
+        ],
+        footerNote: pick('footerNote', 'Sahada yüksek sesle anlatım ve yolcu paylaşımı için hazırlandı.')
+      };
+    }
+
     function calcEndTime(startStr, hours) {
       const parts = (startStr || '09:00').split(':');
       const sh = parseInt(parts[0] || '9', 10), sm = parseInt(parts[1] || '0', 10);
@@ -1002,12 +1209,13 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
       } catch (e) { return []; }
     }
 
-    async function requestDirectGemini(modelName, prompt, wantSearch, key) {
+    async function requestDirectGemini(modelName, prompt, wantSearch, key, jsonMode = false) {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
       const body = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 8192, temperature: 0.4 }
+        generationConfig: { maxOutputTokens: 8192, temperature: jsonMode ? 0.25 : 0.45 }
       };
+      if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
       if (wantSearch) body.tools = [{ google_search: {} }];
       const res = await fetch(url, {
         method: 'POST',
@@ -1018,16 +1226,16 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
       return { ok: res.ok, status: res.status, data };
     }
 
-    async function callGemini(prompt, useSearch) {
+    async function callGemini(prompt, useSearch, jsonMode = false) {
       const selectedModel = state.settings.model || 'auto';
-      const wantSearch = Boolean(useSearch && state.settings.searchGrounding);
+      const wantSearch = Boolean(useSearch && state.settings.searchGrounding && !jsonMode);
 
       const isHostedHttp = location.protocol === 'https:' && !location.hostname.includes('googleusercontent') && !location.hostname.includes('sandbox');
       if (isHostedHttp && !state.settings.apiKey) {
         const res = await fetch('/api/gemini', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt, model: selectedModel, useSearch: wantSearch })
+          body: JSON.stringify({ prompt, model: selectedModel, useSearch: wantSearch, jsonMode })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Vercel API hatası');
@@ -1056,17 +1264,17 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
           loadingEl.textContent = `Sunucu yoğun, yedek modele geçiliyor (${modelName})...`;
         }
 
-        let resp = await requestDirectGemini(modelName, prompt, wantSearch, key);
+        let resp = await requestDirectGemini(modelName, prompt, wantSearch, key, jsonMode);
 
         // Retry once after 1.5s if temporary 503/high demand
         if (!resp.ok && (resp.status === 503 || resp.status === 500 || /high demand|overloaded|temporarily|unavailable/i.test(resp.data?.error?.message || ''))) {
           await sleep(1500);
-          resp = await requestDirectGemini(modelName, prompt, wantSearch, key);
+          resp = await requestDirectGemini(modelName, prompt, wantSearch, key, jsonMode);
         }
 
         // If 429/search error while searchGrounding on, retry without search tool
         if (!resp.ok && wantSearch && (resp.status === 429 || /quota|search|tool|grounding/i.test(resp.data?.error?.message || ''))) {
-          resp = await requestDirectGemini(modelName, prompt, false, key);
+          resp = await requestDirectGemini(modelName, prompt, false, key, jsonMode);
         }
 
         if (resp.ok) {
@@ -1149,7 +1357,12 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
       try {
         // Fetch free live 4-day weather in parallel for Haber (h) module
         const weatherPromise = state.module === 'h' ? fetchFreeOpenMeteoWeather(raw) : Promise.resolve(null);
-        const [aiRes, weatherMd] = await Promise.all([callGemini(prompt, modObj.search), weatherPromise]);
+        const photoPromise = (state.module === 'i' && !state.igPhotoIsCustom) ? fetchWikiLandmarkPhoto(raw) : Promise.resolve(null);
+        const [aiRes, weatherMd, wikiPhoto] = await Promise.all([
+          callGemini(prompt, modObj.search, state.module === 'i'),
+          weatherPromise,
+          photoPromise
+        ]);
 
         let finalText = aiRes.text;
         if (weatherMd) {
@@ -1157,19 +1370,10 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
         }
 
         if (state.module === 'i') {
-          let parsed = null;
-          try {
-            const jsonMatch = finalText.match(/\{[\s\S]*\}/);
-            parsed = JSON.parse(jsonMatch ? jsonMatch[0] : finalText);
-          } catch (e) {
-            parsed = {
-              title: raw.toUpperCase().slice(0, 24),
-              subtitle: 'TURİST REHBERİ 9:16 BİLGİ KARTI',
-              era: 'SAHA ÖZETİ',
-              heroLabel: raw.toUpperCase(),
-              boxes: [{ label: 'ÖZET', value: finalText.slice(0, 120) }],
-              footerNote: 'by Aytunç YILDIZ'
-            };
+          const parsed = parseInfographicJson(finalText, raw);
+          if (!state.igPhotoIsCustom) {
+            state.igPhotoImg = wikiPhoto ? wikiPhoto.img : null;
+            state.igPhotoCredit = wikiPhoto ? wikiPhoto.credit : '';
           }
           state.igData = parsed;
           const card = {
@@ -1528,7 +1732,7 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
-          img.onload = () => { state.igPhotoImg = img; document.getElementById('igPhotoLabel').textContent = 'Fotoğraf Eklendi'; renderInfographicCanvas(); showToast('Fotoğraf 9:16 karta yerleştirildi!'); };
+          img.onload = () => { state.igPhotoImg = img; state.igPhotoIsCustom = true; state.igPhotoCredit = 'Kişisel Fotoğraf'; document.getElementById('igPhotoLabel').textContent = 'Fotoğraf Eklendi'; renderInfographicCanvas(); showToast('Fotoğraf 9:16 karta yerleştirildi!'); };
           img.src = reader.result;
         };
         reader.readAsDataURL(file);
@@ -1540,6 +1744,16 @@ SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
         link.href = canvas.toDataURL('image/png'); link.click(); showToast('9:16 HD PNG indiriliyor...');
       });
       document.getElementById('redrawIgBtn').addEventListener('click', () => { renderInfographicCanvas(); showToast('Kart yenilendi.'); });
+      const igProBtn = document.getElementById('igGeminiProBtn');
+      if (igProBtn) {
+        igProBtn.addEventListener('click', async () => {
+          const q = (state.currentCard?.query || document.getElementById('queryInput')?.value || 'Süleymaniye Camii').trim();
+          const proPrompt = `i ${q} — 9:16 dikey, modern dergi kalitesinde, zarif mimari illüstrasyonlu ve kısa Türkçe etiketli yüksek çözünürlüklü infografik görseli üret.`;
+          try { await navigator.clipboard.writeText(proPrompt); } catch (e) {}
+          showToast('İllüstrasyon komutu kopyalandı! Gemini Pro açılıyor...');
+          window.open('https://gemini.google.com/app', '_blank', 'noopener');
+        });
+      }
 
       // WhatsApp Copy
       document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
