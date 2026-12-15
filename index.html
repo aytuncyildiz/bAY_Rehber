@@ -1358,7 +1358,7 @@ SADECE geçerli saf JSON nesnesi döndür:
         const models = (data.models || []).filter(m =>
           Array.isArray(m.supportedGenerationMethods) &&
           m.supportedGenerationMethods.includes('generateContent') &&
-          /^models\/gemini-/i.test(m.name) &&
+          /^models\/(gemini-|gemma-)/i.test(m.name) &&
           !/(embedding|tts|image|audio|vision|aqa|robotics|computer-use)/i.test(m.name)
         );
         models.sort((a, b) => {
@@ -1373,13 +1373,14 @@ SADECE geçerli saf JSON nesnesi döndür:
     }
 
     async function requestDirectGemini(modelName, prompt, wantSearch, key, jsonMode = false) {
+      const isGemma = /^gemma-/i.test(modelName);
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
       const body = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: { maxOutputTokens: 8192, temperature: jsonMode ? 0.25 : 0.45 }
       };
-      if (jsonMode) body.generationConfig.responseMimeType = 'application/json';
-      if (wantSearch) body.tools = [{ google_search: {} }];
+      if (jsonMode && !isGemma) body.generationConfig.responseMimeType = 'application/json';
+      if (wantSearch && !jsonMode && !isGemma) body.tools = [{ google_search: {} }];
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -1411,12 +1412,12 @@ SADECE geçerli saf JSON nesnesi döndür:
       const candidates = [];
       if (selectedModel !== 'auto') candidates.push(selectedModel);
       if (cachedAutoModel && !candidates.includes(cachedAutoModel)) candidates.push(cachedAutoModel);
-      ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.0-flash'].forEach(m => {
-        if (!candidates.includes(m)) candidates.push(m);
-      });
-
       const pool = await discoverGeminiModelPool(key);
-      pool.slice(0, 6).forEach(m => { if (!candidates.includes(m)) candidates.push(m); });
+      const gemDisc = pool.filter(m => /^gemini-/i.test(m)).slice(0, 4);
+      const gemmaDisc = pool.filter(m => /^gemma-/i.test(m) && /(27b|12b)/i.test(m)).slice(0, 2);
+      ['gemini-3.5-flash-lite', ...gemDisc, 'gemini-flash-latest', ...gemmaDisc, 'gemma-3-27b-it', 'gemma-3-12b-it'].forEach(m => {
+        if (m && !candidates.includes(m)) candidates.push(m);
+      });
 
       let lastErr = 'Bilinmeyen API hatası';
       const loadingEl = document.getElementById('loadingText');
@@ -1429,11 +1430,7 @@ SADECE geçerli saf JSON nesnesi döndür:
 
         let resp = await requestDirectGemini(modelName, prompt, wantSearch, key, jsonMode);
 
-        // Retry once after 1.5s if temporary 503/high demand
-        if (!resp.ok && (resp.status === 503 || resp.status === 500 || /high demand|overloaded|temporarily|unavailable/i.test(resp.data?.error?.message || ''))) {
-          await sleep(1500);
-          resp = await requestDirectGemini(modelName, prompt, wantSearch, key, jsonMode);
-        }
+        // On 503/high demand, immediately failover to next model family (including Gemma 27B)
 
         // If 429/search error while searchGrounding on, retry without search tool
         if (!resp.ok && wantSearch && (resp.status === 429 || /quota|search|tool|grounding/i.test(resp.data?.error?.message || ''))) {
