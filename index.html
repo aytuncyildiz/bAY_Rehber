@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="/icon-512.png" />
+  <title>bAY Rehber Kokpiti — by Aytunç YILDIZ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#f0f9ff', 100: '#e0f2fe', 400: '#38bdf8', 500: '#0ea5e9', 600: '#0284c7', 900: '#0c4a6e' },
+            night: { 950: '#070b14', 900: '#0b1120', 800: '#131c31', 700: '#1e293b' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .prose-guide h3 { font-size: 1.05rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; }
+    .prose-guide h4 { font-size: 0.95rem; font-weight: 600; margin-top: 1rem; margin-bottom: 0.35rem; }
+    .prose-guide p { margin-bottom: 0.65rem; line-height: 1.65; }
+    .prose-guide ul, .prose-guide ol { margin-left: 1.2rem; margin-bottom: 0.75rem; }
+    .prose-guide ul { list-style-type: disc; }
+    .prose-guide ol { list-style-type: decimal; }
+    .prose-guide li { margin-bottom: 0.3rem; line-height: 1.55; }
+    .prose-guide table { width: 100%; border-collapse: collapse; margin: 0.9rem 0; font-size: 0.85rem; }
+    .prose-guide th, .prose-guide td { border: 1px solid rgba(148,163,184,0.28); padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; }
+    .prose-guide th { background: rgba(14,165,233,0.12); font-weight: 600; }
+    .prose-guide blockquote { border-left: 3px solid #0ea5e9; padding-left: 0.85rem; margin: 0.75rem 0; opacity: 0.92; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-night-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/90 dark:bg-night-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Brand Logo + by Aytunç YILDIZ -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="shrink-0 h-10 px-2.5 rounded-xl bg-slate-900 border border-sky-500/45 shadow-sm flex items-center justify-center">
+          <img src="/bAY_logo.png" alt="bAY Logo" class="h-6 w-auto max-w-full object-contain select-none" />
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm sm:text-base tracking-tight truncate">Rehber Kokpiti</span>
+            <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-600 dark:text-sky-400">8 Modül</span>
+          </div>
+          <p class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">by <span class="text-slate-800 dark:text-sky-300 font-semibold">Aytunç YILDIZ</span></p>
+        </div>
+      </div>
+
+      <!-- Main Navigation Pills -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-night-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700/70">
+        <button data-view="cockpit" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i> Kokpit
+        </button>
+        <button data-view="bag" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Tur Çantam <span id="bagCountDesk" class="px-1.5 py-0.2 rounded-full text-[10px] bg-sky-500/20 text-sky-600 dark:text-sky-300">3</span>
+        </button>
+        <button data-view="tools" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="timer" class="w-3.5 h-3.5"></i> Saha Araçları
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="themeToggleBtn" title="Gündüz / Gece Modu" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 hover:border-sky-500 flex items-center justify-center transition">
+          <i id="themeIcon" data-lucide="sun" class="w-4 h-4 text-amber-500"></i>
+        </button>
+        <button id="settingsBtn" title="API ve Ayarlar" class="h-9 px-2.5 sm:px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-night-800 hover:border-sky-500 flex items-center gap-1.5 text-xs font-semibold transition">
+          <span id="apiDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Ayarlar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Sub-Nav -->
+    <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 flex items-center gap-1 bg-slate-50/90 dark:bg-night-900/90">
+      <button data-view="cockpit" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="compass" class="w-3.5 h-3.5"></i> Kokpit
+      </button>
+      <button data-view="bag" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="briefcase" class="w-3.5 h-3.5"></i> Çantam (<span id="bagCountMob">3</span>)
+      </button>
+      <button data-view="tools" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="timer" class="w-3.5 h-3.5"></i> Araçlar
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- VIEW 1: COCKPIT -->
+    <section id="view-cockpit" class="space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 shadow-sm p-3.5 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Modül Seç</span>
+          <div class="inline-flex items-center rounded-xl bg-slate-100 dark:bg-night-800 p-0.5 border border-slate-200 dark:border-slate-700">
+            <button id="depthFullBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">Tam Döküm</button>
+            <button id="depthQuickBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3"></i> Acil Özet</button>
+          </div>
+        </div>
+
+        <div id="moduleTabs" class="grid grid-cols-4 sm:grid-cols-8 gap-1.5 sm:gap-2"></div>
+
+        <!-- Search Input -->
+        <div id="standardInputWrap" class="flex flex-col sm:flex-row gap-2">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="queryInput" type="text" placeholder="Tek kelime yazın: Amsterdam, Napolyon, Milano Katedrali veya 's samos'..." class="w-full pl-10 pr-10 py-3 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700 focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 outline-none text-sm sm:text-base font-medium transition" />
+            <button id="clearQueryBtn" title="Temizle" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+          <button id="runBtn" class="px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-50 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="runBtnLabel">Getir</span>
+          </button>
+        </div>
+
+        <!-- Module R (Tur Ön Raporu): DOCX/TXT Upload + Custom Hours -->
+        <div id="tourReportPanel" class="hidden rounded-xl bg-slate-50 dark:bg-night-800/80 border border-sky-500/30 p-3.5 space-y-3.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-1.5 text-sky-700 dark:text-sky-300">
+                <i data-lucide="bus" class="w-4 h-4"></i> Tur Programı Yükle (.docx / .txt) &amp; Günlük Süre Belirle
+              </h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Word (.docx) veya metin dosyanızı yükleyin; tüm günler eksiksiz çıkarılır.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-night-900 border border-slate-300 dark:border-slate-600 hover:border-sky-500 text-xs font-semibold cursor-pointer transition shrink-0">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-sky-500"></i>
+              <span id="tourFileLabel">Dosya Seç (.docx, .txt)</span>
+              <input id="tourFileInput" type="file" accept=".docx,.txt,.md,.csv,.json" class="hidden" />
+            </label>
+          </div>
+
+          <textarea id="tourProgramText" rows="5" placeholder="Word (.docx) yükleyin veya tur programınızın tamamını (1. Gün, 2. Gün, 3. Gün... otel ve uçuş saatleri dahil) buraya yapıştırın..." class="w-full p-3 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-700 focus:border-sky-500 outline-none text-xs sm:text-sm"></textarea>
+
+          <div class="rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-700 p-3 space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <i data-lucide="clock" class="w-3.5 h-3.5 text-sky-500"></i> Kaç saat planı yapalım?
+              </span>
+              <span id="tourWindowPreview" class="text-xs font-semibold px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-700 dark:text-sky-300">09:00 → 21:00 (12 Saat)</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="tourStartTime" class="text-xs text-slate-500 dark:text-slate-400">Başlangıç:</label>
+                <input id="tourStartTime" type="time" value="09:00" class="px-2 py-1 rounded-lg bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold" />
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <button type="button" data-hours="10" class="hour-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition">10 Saat</button>
+                <button type="button" data-hours="12" class="hour-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300 transition">12 Saat</button>
+                <button type="button" data-hours="14" class="hour-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition">14 Saat</button>
+                <button type="button" data-hours="15" class="hour-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition">15 Saat</button>
+              </div>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <label for="tourHoursInput" class="text-xs text-slate-500 dark:text-slate-400">Özel:</label>
+                <input id="tourHoursInput" type="number" min="4" max="20" value="12" class="w-16 px-2 py-1 rounded-lg bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 text-xs font-bold text-center" />
+                <span class="text-xs text-slate-500">saat</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module I (9:16 Infographic) Controls -->
+        <div id="infographicControls" class="hidden rounded-xl bg-slate-50 dark:bg-night-800/80 border border-sky-500/30 p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">9:16 Kart Teması:</span>
+            <button type="button" data-ig-theme="ege" class="ig-theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300">Ege Mavisi</button>
+            <button type="button" data-ig-theme="mermer" class="ig-theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">Antik Mermer</button>
+            <button type="button" data-ig-theme="gece" class="ig-theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">Gece Altın</button>
+            <button type="button" data-ig-theme="muze" class="ig-theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700">Modern Müze</button>
+          </div>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white dark:bg-night-900 border border-slate-300 dark:border-slate-600 hover:border-sky-500 text-xs font-semibold cursor-pointer transition">
+            <i data-lucide="image-plus" class="w-3.5 h-3.5 text-sky-500"></i>
+            <span id="igPhotoLabel">Fotoğraf Ekle (Opsiyonel)</span>
+            <input id="igPhotoInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Quick Sample Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+          <span class="text-[11px] font-semibold text-slate-400 shrink-0">Hızlı Test:</span>
+          <button type="button" data-sample="hollanda" data-mod="b" class="sample-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-night-800 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300 transition">b Hollanda</button>
+          <button type="button" data-sample="Samos (Sisam)" data-mod="s" class="sample-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-night-800 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300 transition">s Samos</button>
+          <button type="button" data-sample="Sakız Adası (Chios)" data-mod="s" class="sample-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-night-800 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300 transition">s Sakız</button>
+          <button type="button" data-sample="Milano Katedrali" data-mod="i" class="sample-chip shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-night-800 hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-300 transition">i Milano Katedrali (9:16)</button>
+        </div>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingBox" class="hidden rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 p-8 text-center space-y-3">
+        <div class="w-10 h-10 mx-auto rounded-full border-4 border-sky-500/30 border-t-sky-500 animate-spin"></div>
+        <p id="loadingText" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Gemini saha brifingini hazırlıyor...</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Ücretsiz katman + akıllı önbellek devrede.</p>
+      </div>
+
+      <!-- Output Card -->
+      <div id="resultCard" class="rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-night-800/50 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="resBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300 shrink-0">Bölge</span>
+            <h2 id="resTitle" class="font-bold text-sm sm:text-base truncate">Hollanda — Ülke Rehberi</h2>
+            <span id="resSourceTag" class="hidden sm:inline-flex text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Hazır Örnek</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="refreshLiveBtn" title="Önbelleği atla, canlı yeniden üret" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 hover:border-sky-500 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenile
+            </button>
+            <button id="openTeleprompterBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="mic" class="w-3.5 h-3.5"></i> Teleprompter
+            </button>
+            <button id="saveToBagBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 hover:bg-sky-500 hover:text-white text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i> Çantaya Kaydet
+            </button>
+            <button id="copyWhatsappBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> WhatsApp Kopyala
+            </button>
+            <button id="geminiProBridgeBtn" title="Gemini Pro uygulamanızda derin arama için komutu kopyala" class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500 hover:text-white text-sky-700 dark:text-sky-300 text-xs font-semibold flex items-center gap-1 transition">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Gemini Pro'ya Aktar
+            </button>
+          </div>
+        </div>
+
+        <!-- Truncation Continuation Banner -->
+        <div id="continueBanner" class="hidden px-4 py-2.5 bg-amber-500/15 border-b border-amber-500/30 flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">Rapor çok uzun olduğu için son kısmı kesildi.</span>
+          <button id="continueGenBtn" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">Kalan Günleri Tamamla</button>
+        </div>
+
+        <!-- Text Result Body -->
+        <div id="textResultBody" class="p-4 sm:p-6 prose-guide text-sm sm:text-[15px] text-slate-800 dark:text-slate-200"></div>
+
+        <!-- 9:16 Infographic Canvas Output -->
+        <div id="infographicResultBody" class="hidden p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-full max-w-[340px] rounded-2xl overflow-hidden shadow-xl border border-slate-200 dark:border-slate-700 bg-slate-900">
+              <canvas id="infographicCanvas" width="1080" height="1920" class="w-full h-auto block"></canvas>
+            </div>
+            <div class="flex items-center gap-2 w-full max-w-[340px]">
+              <button id="downloadIgPngBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+                <i data-lucide="download" class="w-4 h-4"></i> 9:16 HD PNG İndir
+              </button>
+              <button id="redrawIgBtn" class="py-2.5 px-3 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-sky-500 text-xs font-semibold flex items-center gap-1 transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenile
+              </button>
+            </div>
+          </div>
+          <div id="infographicDetails" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: OFFLINE TOUR BAG -->
+    <section id="view-bag" class="hidden space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+            <i data-lucide="briefcase" class="w-5 h-5 text-sky-500"></i> Çevrimdışı Tur Çantam
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kaydettiğiniz kartlar cihaz hafızasında saklanır; internet yokken bile açılır.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="newFolderInput" type="text" placeholder="Yeni tur klasörü (ör. Lapland 2027)..." class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700 text-xs font-medium outline-none focus:border-sky-500" />
+          <button id="addFolderBtn" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">Klasör Ekle</button>
+          <button id="exportBagBtn" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 hover:border-sky-500 text-xs font-semibold flex items-center gap-1 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Yedekle (JSON)
+          </button>
+        </div>
+      </div>
+      <div id="folderPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="savedCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- VIEW 3: FIELD TOOLS -->
+    <section id="view-tools" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="users" class="w-5 h-5 text-sky-500"></i> Grup &amp; Toplanma Sayacı
+          </h3>
+          <button id="resetGroupBtn" class="text-xs text-slate-400 hover:text-rose-500 font-semibold">Sıfırla</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700">
+            <label for="totalPaxInput" class="text-[11px] font-semibold text-slate-500 block mb-1">Toplam Yolcu</label>
+            <input id="totalPaxInput" type="number" min="1" max="120" value="42" class="w-full bg-transparent text-2xl font-extrabold outline-none" />
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700">
+            <span class="text-[11px] font-semibold text-slate-500 block mb-1">Otobüste / Gelen</span>
+            <div class="flex items-center justify-between">
+              <span id="boardedPaxVal" class="text-2xl font-extrabold text-sky-500">0</span>
+              <div class="flex items-center gap-1">
+                <button id="paxMinusBtn" class="w-8 h-8 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold text-base hover:bg-rose-500 hover:text-white transition">-</button>
+                <button id="paxPlusBtn" class="w-8 h-8 rounded-lg bg-sky-600 text-white font-bold text-base hover:bg-sky-500 transition">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="w-full h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="paxProgressBar" class="h-full bg-sky-500 transition-all duration-200" style="width:0%"></div>
+        </div>
+        <p id="paxStatusText" class="text-xs font-semibold text-slate-500 dark:text-slate-400">42 yolcu bekleniyor.</p>
+        <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="meetingTimeInput" class="text-xs font-bold flex items-center gap-1.5">
+              <i data-lucide="alarm-clock" class="w-4 h-4 text-amber-500"></i> Toplanma Saati
+            </label>
+            <input id="meetingTimeInput" type="time" value="15:30" class="px-2.5 py-1 rounded-lg bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 text-sm font-bold" />
+          </div>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between">
+            <span class="text-xs font-semibold text-amber-700 dark:text-amber-300">Kalan Serbest Zaman</span>
+            <span id="meetingCountdownVal" class="text-lg font-extrabold text-amber-600 dark:text-amber-400">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base flex items-center gap-2">
+            <i data-lucide="bus" class="w-5 h-5 text-emerald-500"></i> AB Şoför Sürüş &amp; Mola Takibi
+          </h3>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-300">EC 561/2006</span>
+        </div>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Kesintisiz azami 4 saat 30 dakika sürüş sonrası en az 45 dakika mola zorunludur (15 + 30 dk bölünebilir).</p>
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700 text-center space-y-1">
+          <span id="driverModeLabel" class="text-xs font-bold uppercase tracking-wider text-slate-400">Sürüş Sayacı (4s 30dk)</span>
+          <div id="driverTimerDisplay" class="text-4xl font-extrabold tracking-tight tabular-nums text-sky-600 dark:text-sky-400">04:30:00</div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="driverStartBtn" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">Başlat / Duraklat</button>
+          <button id="driverBreakBtn" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">45 dk Mola</button>
+          <button id="driverResetBtn" class="py-2.5 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Sıfırla</button>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400 space-y-1 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <p>• Günlük azami sürüş: <strong>9 saat</strong> (haftada 2 kez 10 saat)</p>
+          <p>• Günlük kesintisiz dinlenme: <strong>11 saat</strong></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TELEPROMPTER FULLSCREEN OVERLAY -->
+  <div id="teleprompterModal" class="hidden fixed inset-0 z-50 bg-black text-white flex flex-col">
+    <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 text-xs font-bold">MİKROFON</span>
+        <span id="tpTitle" class="font-bold text-sm truncate">Teleprompter</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="tpFontMinus" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm">A-</button>
+        <button id="tpFontPlus" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 font-bold text-sm">A+</button>
+        <button id="tpPlayBtn" class="px-3 h-8 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold flex items-center gap-1">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i> <span id="tpPlayLabel">Otomatik Kaydır</span>
+        </button>
+        <input id="tpSpeedSlider" type="range" min="1" max="5" value="2" class="w-20 accent-sky-500" title="Kaydırma Hızı" />
+        <button id="closeTeleprompterBtn" class="px-3 h-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold">Kapat</button>
+      </div>
+    </div>
+    <div id="tpContent" class="flex-1 overflow-y-auto px-6 sm:px-16 py-10 max-w-4xl mx-auto w-full leading-relaxed" style="font-size:26px;"></div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-sky-500"></i> Gemini API &amp; Ücretsiz Kota Ayarları
+        </h3>
+        <button id="closeSettingsBtn" class="text-slate-400 hover:text-slate-600 dark:hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="text-xs text-slate-600 dark:text-slate-300 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 space-y-1">
+        <p class="font-bold text-emerald-700 dark:text-emerald-300">Ücretsiz Katman + Akıllı Önbellek Aktif</p>
+        <p>Ücretli Google Arama varsayılan olarak kapalıdır; canlı 4 günlük hava durumu ücretsiz Open-Meteo servisinden çekilir. Önbellek sayesinde aynı yerler 0 kota harcar.</p>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="apiKeyInput" class="text-xs font-semibold block mb-1">Gemini API Anahtarı (Yerel Test İçin — Vercel'de Sunucudan Alınır)</label>
+          <input id="apiKeyInput" type="password" placeholder="AQ.Ab... veya AIza..." class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 text-xs font-mono outline-none focus:border-sky-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="modelSelect" class="text-xs font-semibold block mb-1">Gemini Modeli</label>
+            <select id="modelSelect" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 text-xs font-semibold outline-none">
+              <option value="auto">Otomatik (En Güncel Gemini)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Hızlı)</option>
+              <option value="gemini-flash-latest">gemini-flash-latest (Son Flash)</option>
+              <option value="gemini-pro-latest">gemini-pro-latest (Son Pro)</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end">
+            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 cursor-pointer" title="Ücretli API planı gerektirir; ücretsiz katmanda kapalı tutun">
+              <input id="searchGroundingCheck" type="checkbox" class="accent-sky-500" />
+              <span class="text-xs font-semibold">Ücretli Arama</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs pt-1">
+          <span id="cacheCountInfo" class="text-slate-500 dark:text-slate-400">Önbellekte 0 kayıt var.</span>
+          <button id="clearCacheBtn" type="button" class="text-rose-500 hover:underline font-semibold">Önbelleği Temizle</button>
+        </div>
+      </div>
+
+      <div id="apiTestResult" class="hidden text-xs font-semibold rounded-xl p-2.5"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="testApiBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 hover:border-sky-500 text-xs font-bold transition">Bağlantıyı Test Et</button>
+        <button id="saveSettingsBtn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVE TO FOLDER MODAL -->
+  <div id="saveModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4">
+      <h3 class="font-bold text-base">Tur Çantasına Kaydet</h3>
+      <div>
+        <label for="saveFolderSelect" class="text-xs font-semibold block mb-1">Tur Klasörü Seçin</label>
+        <select id="saveFolderSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-300 dark:border-slate-600 text-sm font-medium outline-none"></select>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelSaveModalBtn" class="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-xs font-semibold">İptal</button>
+        <button id="confirmSaveModalBtn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl"></div>
+
+  <script>
+    // ---------- STORAGE HELPERS ----------
+    function safeGet(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+    }
+    function safeSet(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    // ---------- MODULES CONFIG ----------
+    const MODULES = [
+      { id: 'b', label: 'Bölge', full: 'Ülke / Bölge Rehberi', icon: 'globe', search: false, placeholder: 'Ülke, şehir veya kasaba yazın (ör. Hollanda, Amsterdam)...' },
+      { id: 'y', label: 'Yapılar', full: 'Mimari Yapı Analizi', icon: 'landmark', search: false, placeholder: 'Yapı, katedral, saray adı yazın (ör. Milano Katedrali)...' },
+      { id: 'm', label: 'Müze', full: 'Müze ve Temalı Yer', icon: 'palette', search: false, placeholder: 'Müze veya tema parkı yazın (ör. Louvre, BMW Müzesi)...' },
+      { id: 'k', label: 'Kişiler', full: 'Tarihsel Kişiler', icon: 'user-round', search: false, placeholder: 'Tarihsel kişi adı yazın (ör. Napolyon, Leonardo da Vinci)...' },
+      { id: 'h', label: 'Haber', full: 'Yerel Lojistik & Canlı Hava', icon: 'newspaper', search: true, placeholder: 'Canlı 4 günlük hava, dükkan saatleri ve saha bülteni için şehir...' },
+      { id: 's', label: 'Mikrofon', full: 'Saha / Mikrofon Anlatımı', icon: 'mic', search: false, placeholder: '2-3 dk otobüs/saha anlatımı için yer yazın (ör. Samos)...' },
+      { id: 'r', label: 'Ön Rapor', full: 'Tur Ön Raporu (Tüm Günler)', icon: 'bus', search: false, placeholder: 'Tur adını yazın ve aşağıya .docx yükleyin / yapıştırın...' },
+      { id: 'i', label: 'İnfografik', full: '9:16 Dikey İnfografik', icon: 'image', search: false, placeholder: '9:16 dikey yolcu kartı için yapı/yer yazın (ör. Sagrada Familia)...' }
+    ];
+
+    // ---------- GROUNDED SAMPLE CARDS ----------
+    const SAMPLE_CARDS = [
+      {
+        id: 'sample-hollanda',
+        folder: 'Benelüks Turu',
+        module: 'b',
+        title: 'Hollanda — Ülke Rehberi',
+        query: 'Hollanda',
+        createdAt: 'Hazır Örnek',
+        content: `### 30 Saniyelik Saha Kartı
+- **Konum ve Nüfus:** Batı Avrupa, Kuzey Denizi kıyısı; yaklaşık 18 milyon nüfus, başkent **Amsterdam**, hükümet merkezi **Lahey**.
+- **En Çarpıcı Özellik:** Topraklarının yaklaşık dörtte biri deniz seviyesinin altında; dev polder ve bent mühendisliği.
+- **Mutlaka Görülecek 3 Yer:** Amsterdam Kanalları & Müzeler Meydanı, Zaanse Schans / Kinderdijk yel değirmenleri, Delft & Rotterdam.
+- **Kritik Saha Uyarısı:** Rijksmuseum, Van Gogh ve Anne Frank Evi için **önceden online saatli bilet** zorunludur; kırmızı bisiklet yollarına yürümeyin.
+
+### 1. Coğrafya ve Demografi
+- **Yüzölçümü:** 41.850 km² (~%18 iç su). Kara sınırları Almanya (~577 km) ve Belçika (~450 km); Kuzey Denizi kıyı şeridi ~451 km.
+- **Coğrafi Özellikler:** Anakara en yüksek noktası **Vaalserberg** (322 m), en büyük göl **IJsselmeer**, ana nehirler **Ren** ve **Maas**.
+
+### 2. Ekonomi ve Turizm Özet Tablosu
+| Gösterge | Güncel Veri (2025–2026) |
+| :--- | :--- |
+| **Kişi Başı GSYH** | ~\$79.300 (2026 tahmini) |
+| **Asgari Ücret (21+ yaş)** | Saatlik **€14,99** (Temmuz 2026 itibarıyla) |
+| **Turizm Harcaması** | **€117,6 milyar** toplam / **€41,68 milyar** yabancı turist (2025 CBS) |
+| **Ana İhracat** | ASML çip makineleri, kimyasallar, tarım/çiçekçilik (dünya 2.'si) |
+
+### 3. Gezilecek Yerler & Güncel Ücretler (2026)
+| Mekan | Saat & Ücret | Saha Notu |
+| :--- | :--- | :--- |
+| **Rijksmuseum** | 09:00–17:00 • **€25** | Online saatli bilet; I amsterdam Card geçerli |
+| **Van Gogh Müzesi** | Yalnızca online • **€25** | Gişede satış yok; I amsterdam Card **geçersiz** |
+| **Anne Frank Evi** | 09:00–22:00 • **€16,50** | 6 hafta önce Salı 10:00'da açılır |
+
+### 4. Türk / Osmanlı Bağlantısı
+- **1612 Diplomasi:** Osmanlı'nın erken dönemde tanıdığı ilk Avrupa cumhuriyetlerinden (400+ yıllık ilişki).
+- **"Liever Turks dan Paaps":** 16. yy'da İspanya'ya karşı savaşan Hollandalı denizcilerin hilalli madalyon sloganı.
+- **Lale'nin Yolculuğu:** 16. yy'da Osmanlı'dan Leiden'a giden lale, 1637'de tarihin ilk finansal balonunu yarattı.`
+      },
+      {
+        id: 'sample-samos',
+        folder: 'Ege Adaları',
+        module: 's',
+        title: 'Samos (Sisam) — Mikrofon Anlatımı',
+        query: 'Samos',
+        createdAt: 'Hazır Örnek',
+        content: `### 1. Açılış Kancası (15 sn)
+"Şu an Türkiye kıyılarına, Dilek Yarımadası'na sadece bir buçuk kilometre mesafede ama bambaşka bir hikâyenin içindeyiz: Okulda hepimizi terleten Pisagor'un doğduğu, 2.500 yıl önce pusulasız ve lazersiz bir dağı iki ucundan delip ortada buluşturanların adasındayız. Sisam'a, yani Samos'a hoş geldiniz."
+
+### 2. Ana Hikaye Akışı (90–120 sn)
+"Samos'u efsane yapan şey toprağından çok buradan çıkan akıl. Hediyelikçilerde neredeyse her vitrinde içi tuhaf bir kupa göreceksiniz: **Pisagor'un Adalet Kupası**. Çizgiye kadar doldurursanız afiyetle içiyorsunuz; ama 'biraz daha fazla alayım' deyip çizgiyi bir milim geçerseniz sifon devreye giriyor ve kupa tüm şarabı altından boşaltıyor.
+
+Adanın ikinci mucizesi MÖ 6. yüzyılda yapılan **Eupalinos Tüneli**. 1.036 metrelik bir dağı iki farklı uçtan aynı anda kazıp GPS ve lazer olmadan, yalnızca geometriyle ortada milimetrik buluşmuşlar. Antik dünyanın dev tapınağı **Heraion**'dan geriye kalan tek dev sütun ve Avrupa saraylarına giden tatlı **Misket şarabı** da adanın imzasıdır."
+
+### 3. Türk / Osmanlı Köprüsü (15–20 sn)
+"1832'den 1912'ye kadar Osmanlı'ya bağlı özerk **Sisam Beyliği** olarak yönetildi; o zarif neoklasik konakların büyük kısmı bu parlak dönemde inşa edildi. Karşıda gördüğünüz yakın dağ silueti ise doğrudan bizim Kuşadası, Dilek Yarımadası."
+
+### 4. Şu An Bakılacak Detay & Fotoğraf
+"Pythagorion limanında mendireğin ucundaki **Pisagor Heykeli**'ne bakın; heykelin kolu bizzat bir dik üçgenin hipotenüsünü oluşturuyor. Çaprazdan Ege mavisiyle birlikte en ikonik kareyi verir."
+
+### 5. Kapanış Cümlesi
+"Şimdi serbest zamanınızda dar sokaklarda kaybolun, bir Pisagor kupasının mekanizmasına yakından bakın ve misket kokulu sokakların tadını çıkarın."`
+      },
+      {
+        id: 'sample-sakiz',
+        folder: 'Ege Adaları',
+        module: 's',
+        title: 'Sakız Adası (Chios) — Mikrofon Anlatımı',
+        query: 'Sakız',
+        createdAt: 'Hazır Örnek',
+        content: `### 1. Açılış Kancası (15 sn)
+"Çeşme'nin hemen karşısında, el sallasanız görünecek kadar yakınız ama ayak bastığımız bu toprak dünyada tek: Sadece güneyindeki 24 köyde 'ağlayan ağaçları' olan, duvarları dantel gibi siyah-beyaz işlenmiş köyleri saklayan Sakız Adası'na hoş geldiniz."
+
+### 2. Ana Hikaye Akışı (90–120 sn)
+"Sakız ağacı Akdeniz'in her yerinde yetişir ama gövdesi çizildiğinde o şifalı damla sakızını yalnızca Sakız Adası'nın güneyindeki volkanik toprak verir. Köylüler ağacın dibini beyaz toprakla süpürür, gövdeyi çizer; reçine gözyaşı gibi damlayıp kurur ve tek tek elle toplanır.
+
+Cenevizliler bu beyaz altını korsanlardan korumak için güneyde labirent kale-köyler (**Mastichochoria**) kurmuş. **Mesta** dışarıdan tek bir kale duvarı gibi görünür; **Pirgi**'de ise tüm cepheler **ksista** tekniğiyle elle kazınmış siyah-beyaz geometrik desenlerle kaplıdır. Ayrıca Homeros'un mirası ve Yunan denizcilik devlerinin armatör aileleri bu adadan doğmuştur."
+
+### 3. Türk / Osmanlı Köprüsü (15–20 sn)
+"1566'dan 1912'ye kadar 350 yıl Osmanlı yönetiminde kaldı. Damla sakızı **Osmanlı Sarayı'nın tekelindeydi**; köylüler vergilerini altınla değil damla sakızıyla öderdi. Kale içindeki **Mecidiye Camii**, **Osmanlı Hamamı** ve **Melek Paşa Çeşmesi** hâlâ ayakta."
+
+### 4. Şu An Bakılacak Detay & Fotoğraf
+"Pirgi'de taş kemerlerin ve balkon altlarının elle kazınmış *ksista* desenlerine bakın; merkezde ise sahildeki dört tarihi taş yel değirmeni (**Tabakika**) önünde günbatımı karesini kaçırmayın."
+
+### 5. Kapanış Cümlesi
+"Serbest zamanınızda mutlaka gerçek damla sakızlı dondurma ya da sakızlı Türk kahvesi tadın ve bu adanın kokusunu yanınıza alıp dönün."`
+      }
+    ];
+
+    const SAMPLE_INFOGRAPHIC = {
+      title: 'MİLANO KATEDRALİ',
+      subtitle: 'DUOMO DI MILANO • GOTİK MİMARİNİN BAŞYAPITI',
+      era: '1386 – 1965 • 579 YILLIK İNŞAAT',
+      heroLabel: '135 KULECİK & 3.400 HEYKEL',
+      boxes: [
+        { label: 'İNŞAAT SÜRESİ', value: '1386’da başladı; tamamlanması yaklaşık 6 yüzyıl sürdü.' },
+        { label: 'DEVASA ÖLÇÜLER', value: '157 m uzunluk, 108,5 m yükseklik; dünyanın en büyük kiliselerinden.' },
+        { label: 'ALTIN MADONNİNA', value: 'En tepedeki 4,16 m altın kaplama heykel şehrin koruyucusudur.' },
+        { label: 'CANDOGLIA MERMERİ', value: 'Lago Maggiore’den kanallarla taşınan pembe-beyaz mermer.' },
+        { label: 'TERAS YÜRÜYÜŞÜ', value: 'Uçan payandalar ve kulecikler arasında yürünerek Alpler görülür.' }
+      ],
+      footerNote: 'Grup Notu: Omuz ve diz kapalı olmalı • Whisper (kulaklık) zorunlu'
+    };
+
+    // ---------- APP STATE ----------
+    let state = {
+      view: 'cockpit',
+      module: 'b',
+      depth: 'full',
+      tourStart: '09:00',
+      tourHours: 12,
+      igTheme: 'ege',
+      igPhotoImg: null,
+      igData: SAMPLE_INFOGRAPHIC,
+      currentCard: SAMPLE_CARDS[0],
+      lastPrompt: '',
+      lastTruncated: false,
+      folders: safeGet('bay_folders', ['Benelüks Turu', 'Ege Adaları', 'Lapland Turu', 'İtalya Turu', 'Genel']),
+      savedCards: safeGet('bay_cards', SAMPLE_CARDS),
+      cache: safeGet('bay_cache', {}),
+      activeFolder: 'Tümü',
+      settings: (() => {
+        const st = safeGet('bay_settings', { apiKey: '', model: 'auto', searchGrounding: false });
+        if (!st.model || st.model.startsWith('gemini-2.5')) st.model = 'auto';
+        if (st.searchGrounding === undefined) st.searchGrounding = false;
+        return st;
+      })(),
+      theme: safeGet('bay_theme', 'dark'),
+      totalPax: 42,
+      boardedPax: 0,
+      driverSeconds: 4 * 3600 + 30 * 60,
+      driverRunning: false,
+      driverMode: 'drive',
+      tpPlaying: false,
+      busy: false
+    };
+
+    let driverInterval = null;
+    let meetingInterval = null;
+    let tpInterval = null;
+
+    // ---------- FREE LIVE WEATHER (OPEN-METEO, 0 QUOTA, NO API KEY) ----------
+    const WMO_TR = {
+      0: 'Açık Güneşli', 1: 'Az Bulutlu', 2: 'Parçalı Bulutlu', 3: 'Çok Bulutlu',
+      45: 'Sisli', 48: 'Kırağı Sisli', 51: 'Hafif Çiseleme', 53: 'Çiseleme', 55: 'Yoğun Çiseleme',
+      61: 'Hafif Yağmur', 63: 'Yağmurlu', 65: 'Şiddetli Yağmur',
+      71: 'Hafif Kar', 73: 'Kar Yağışlı', 75: 'Yoğun Kar', 77: 'Kar Taneleri',
+      80: 'Sağanak', 81: 'Orta Sağanak', 82: 'Şiddetli Sağanak',
+      85: 'Kar Sağanağı', 86: 'Yoğun Kar Sağanağı', 95: 'Gök Gürültülü Fırtına'
+    };
+
+    async function fetchFreeOpenMeteoWeather(placeName) {
+      try {
+        const cleanPlace = String(placeName || '').split(/[-–,/]/)[0].trim();
+        if (!cleanPlace) return null;
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cleanPlace)}&count=1&language=tr&format=json`);
+        if (!geoRes.ok) return null;
+        const geo = await geoRes.json();
+        const loc = geo?.results?.[0];
+        if (!loc) return null;
+
+        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.latitude}&longitude=${loc.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=4`);
+        if (!wRes.ok) return null;
+        const w = await wRes.json();
+        const d = w.daily;
+        if (!d || !d.time) return null;
+
+        let md = `### Canlı 4 Günlük Hava Durumu — ${loc.name}${loc.country ? ', ' + loc.country : ''} (Open-Meteo)\n`;
+        md += `| Tarih | Gündüz / Gece | Hava Durumu | Yağış İhtimali | Maks. Rüzgar |\n| :--- | :--- | :--- | :--- | :--- |\n`;
+        for (let i = 0; i < d.time.length; i++) {
+          const dt = new Date(d.time[i] + 'T12:00:00');
+          const label = dt.toLocaleDateString('tr-TR', { weekday: 'short', day: '2-digit', month: 'short' });
+          const desc = WMO_TR[d.weather_code[i]] || 'Değişken';
+          const tmax = Math.round(d.temperature_2m_max[i]);
+          const tmin = Math.round(d.temperature_2m_min[i]);
+          const rain = d.precipitation_probability_max?.[i] ?? 0;
+          const wind = Math.round(d.wind_speed_10m_max?.[i] ?? 0);
+          md += `| ${label} | ${tmax}°C / ${tmin}°C | ${desc} | %${rain} | ${wind} km/s |\n`;
+        }
+        return md;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // ---------- SYSTEM PROMPT BUILDER ----------
+    function buildPrompt(mod, query, depth, extra) {
+      const quickRule = depth === 'quick'
+        ? 'ACİL ÖZET MODU: Yalnızca 30 Saniyelik Saha Kartı (5-6 satır), 3 vurucu anekdot ve güncel saat/ücret/kritik saha uyarısını ver; uzun rapor yazma.'
+        : 'TAM DÖKÜM MODU: Hiçbir selamlama, giriş cümlesi veya kapanış sorusu yazma. Seçilen modülün tüm başlıklarını eksiksiz, net ve sahaya uygun dök.';
+
+      const common = `Sen profesyonel bir turist rehberi asistanısın ("bAY Rehber Kokpiti - by Aytunç YILDIZ"). ${quickRule} Akıcı Türkçe kullan; mimari/sanat terimlerini ilk geçtiğinde kısaca açıkla. Gerçek bir Türk/Osmanlı bağlantısı varsa 2-3 cümleyle ekle, yoksa zorlama.`;
+
+      if (mod === 'r') {
+        const endH = calcEndTime(extra.start, extra.hours);
+        return `${common}
+MODÜL: TUR ÖN RAPORU (OTOBÜS LOJİSTİĞİ VE TAM PROGRAM).
+KRİTİK KURAL: Aşağıdaki tur programında kaç gün varsa (1. Gün, 2. Gün, 3. Gün, 4. Gün... SON GÜNE KADAR) **TÜM GÜNLERİN TAMAMINI** eksiksiz çıkar! ASLA sadece 1. günü verip durma, ASLA gün atlama veya "diğer günler benzer" diye özetleme!
+PLAN PENCERESİ: Normal gezi günleri için başlangıç ${extra.start}, toplam ${extra.hours} saatlik akış (Bitiş: ${endH}). Uçuş iniş/kalkış günlerinde programdaki gerçek uçuş saatlerini (ör. iniş 09:55 veya kalkış 10:40 + 3 saat havalimanı öncesi) baz al!
+
+ZORUNLU RAPOR YAPISI:
+### 1. Tur Genel Özeti, Uçuş & Lojistik Uyarılar
+- Toplam gün/gece, gidiş-dönüş uçuş saatleri (varsa), tahmini toplam otobüs km, dönem/mevsim özellikleri (gün ışığı süresi, kar/kış veya sıcak/trafik riski), sınır geçişi veya saat farkı varsa vurgula.
+### 2. Konaklama Oteli & Ekstra Turlar Özeti
+- Otel adı, konumu, havalimanı ve gezi noktalarına otobüs mesafesi/süresi, tüm ekstra turların fiyat ve operasyonel notları.
+### 3. Gün Bazlı Detaylı Akış (TÜM GÜNLER TEK TEK!)
+Her gün için ayrı alt başlık (#### 1. Gün ..., #### 2. Gün ..., #### 3. Gün ..., #### 4. Gün ...) ve altında şu Markdown tablosunu ver:
+| Saat Aralığı | Durak / Aktivite / Geçiş | Otobüs Süre & km | Mevcut vs. İdeal Süre | Rehber & Lojistik Notu (Mola / Sınır / Ekstra Tur) |
+| :--- | :--- | :--- | :--- | :--- |
+(AB şoför kuralları: 4,5 saat sürüşte 45 dk mola, günlük azami 9 saat sürüş.)
+### 4. Kritik Darboğazlar, Ekstra Tur Katılmayanlar İçin Plan & B Planı
+
+TUR PROGRAMI METNİ:
+${extra.program || query}`;
+      }
+      if (mod === 'b') {
+        return `${common}
+MODÜL: ÜLKE / BÖLGE REHBERİ. Konu: "${query}".
+En tepede **30 Saniyelik Saha Kartı** ver. Ülke ise: Coğrafya & Demografi, Kuruluş/Etimoloji/Kronolojik Tarihçe/Bayrak, Ekonomi & Turizm Özet Tablosu, Gastronomi (nerede ne yenir), Kültür, Gezilecek Yerler (saat & ücret tablosu — gitmeden resmi siteden teyit notuyla), varsa Türk/Osmanlı Bağlantısı, Az Bilinen İlginç Bilgiler. Şehir/kasaba ise: Nüfus & turist, Kuruluş/etimoloji, Tarihçe, Bayrak/arma, Gastronomi, Kültür, Gezilecek Yerler (saat/ücret/toplanma notu), varsa Türk/Osmanlı Bağlantısı, Anekdotlar.`;
+      }
+      if (mod === 'y') {
+        return `${common}
+MODÜL: MİMARİ YAPILAR. Konu: "${query}".
+En tepede **30 Saniyelik Saha Kartı** ver. Ardından 8 zorunlu başlık: 1) Özelliği ve Önemi, 2) Yapım Tarihi ve Restorasyonlar, 3) Ölçüler, 4) Teknik ve Mühendislik Detayları, 5) Tarihsel Süreç, 6) Mimari Özellikler ve Mimarlar, 7) İlginç Bilgiler & (varsa) Türk/Osmanlı Bağlantısı, 8) Ziyaret, Güncel Durum & Saha Lojistiği (saat, ücret, UNESCO, whisper/yerel rehber zorunluluğu, grup kapısı, en iyi fotoğraf/toplanma noktası).`;
+      }
+      if (mod === 'm') {
+        return `${common}
+MODÜL: MÜZE VE TEMALI YERLER. Konu: "${query}".
+En tepede **30 Saniyelik Saha Kartı** ver. Ardından hikayeleştirilmiş 7 başlık: 1) Mimari & Sanatsal Özellikler, 2) Tarihçe, 3) Kurucu/İsim Kaynağı, 4) İç Plan & Grupla İdeal Rota, 5) İkonik Eserler & Salonlar, 6) Koleksiyon Özeti & (varsa) Türk/Osmanlı Bağlantısı, 7) Operasyonel & Grup Detayları Tablosu (ücretler, online slot/randevu, müze kart, kapalı günler, güvenlik, whisper/yerel rehber kuralı).`;
+      }
+      if (mod === 'k') {
+        return `${common}
+MODÜL: TARİHSEL KİŞİLER. Konu: "${query}".
+En tepede **30 Saniyelik Saha Kartı** ver. Ardından 6 başlık: 1) Kimlik Bilgileri (doğum/ölüm tarih-yer, unvanlar), 2) Soy Ağacı & Yetişme Ortamı, 3) Kronolojik Hayat Hikayesi, 4) Başarılar/Eserler, 5) Tarihsel Etki & Dönüm Noktaları, 6) Katkılar, Kalıcı Miras & (varsa) Türk/Osmanlı Bağlantısı.`;
+      }
+      if (mod === 'h') {
+        return `${common}
+MODÜL: SAHA LOJİSTİĞİ, YEREL GÜNDEM VE DÜKKAN SAATLERİ BÜLTENİ. Konu: "${query}".
+(Not: Canlı 4 günlük hava durumu tablosu uygulama tarafından Open-Meteo'dan ayrıca eklenecektir, hava durumu uydurma.)
+Şu 4 başlığı eksiksiz ve sahaya yararlı şekilde yaz:
+1) **Acil Saha & Güvenlik Kontrol Listesi:** Bu destinasyonda turistleri en çok etkileyen tipik grev/ulaşım riskleri, yankesicilik/dolandırıcılık sıcak noktaları ve dikkat edilecek yerel kurallar.
+2) **Ticari Çalışma Saatleri:** Dükkan, mağaza, AVM, eczane ve marketlerin hafta içi, Cumartesi, Pazar ve varsa öğle arası (siesta) açılış-kapanış düzeni.
+3) **Mevsimsel Resmi Tatiller, Festivaller & Kalabalık Dönemler:** Yıl içindeki kritik tatil/kapanma günleri ve rehberin gitmeden yerel belediye/ulaşım sitesinden kontrol etmesi gereken 2-3 resmi kaynak.
+4) **Yerel Basın & Anlık Ulaşım Takip Kanalları:** Bu şehirde grev, yol kapanması ve son dakika haberleri için rehberin bakması gereken en güvenilir 3 yerel haber/ulaşım sitesi.`;
+      }
+      if (mod === 's') {
+        return `${common}
+MODÜL: SAHA / MİKROFON ANLATIMI (2-3 DAKİKALIK KONUŞMA METNİ). Konu: "${query}".
+Doğrudan otobüste veya yapının önünde yüksek sesle okunacak doğal konuşma metni yaz: 1) Açılış Kancası (15 sn), 2) Ana Hikaye Akışı (90-120 sn, 2-3 vurucu sayı ve insan hikayesi), 3) Türk/Osmanlı Köprüsü (gerçek bağ varsa, 15-20 sn), 4) Şu An Bakılacak Detay & En İyi Fotoğraf Açısı, 5) Akılda Kalıcı Kapanış Cümlesi.`;
+      }
+      if (mod === 'i') {
+        return `Sen sanat tarihçisi ve turist rehberisin. "${query}" hakkında yolcular için 9:16 dikey Türkçe infografik verisi üret.
+SADECE geçerli saf JSON döndür (markdown kod bloğu veya açıklama yazma):
+{
+  "title": "BÜYÜK HARF KISA BAŞLIK (max 24 karakter)",
+  "subtitle": "ALT BAŞLIK • KISA TANIM (max 42 karakter)",
+  "era": "DÖNEM / YIL BİLGİSİ (max 32 karakter)",
+  "heroLabel": "EN ÇARPICI TEK İSTATİSTİK (max 28 karakter)",
+  "boxes": [
+    {"label": "2-3 KELİME BAŞLIK", "value": "Tek cümlelik net, özlü Türkçe bilgi (max 85 karakter)"},
+    {"label": "2-3 KELİME BAŞLIK", "value": "..."},
+    {"label": "2-3 KELİME BAŞLIK", "value": "..."},
+    {"label": "2-3 KELİME BAŞLIK", "value": "..."},
+    {"label": "2-3 KELİME BAŞLIK", "value": "..."}
+  ],
+  "footerNote": "Kısa saha / ziyaret ipucu (max 70 karakter)"
+}`;
+      }
+      return query;
+    }
+
+    // ---------- MARKDOWN RENDERER ----------
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || '').split('\n');
+      let html = '';
+      let inUl = false, inOl = false, inTable = false;
+      const closeLists = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
+      const closeTable = () => { if (inTable) { html += '</tbody></table></div>'; inTable = false; } };
+      const inlineFmt = (txt) => escapeHtml(txt)
+        .replace(/\\\$/g, '$')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-xs">$1</code>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener" class="text-sky-600 dark:text-sky-400 underline">$1</a>');
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) { closeLists(); closeTable(); continue; }
+        if (line.startsWith('|') && line.endsWith('|')) {
+          closeLists();
+          const cells = line.slice(1, -1).split('|').map(c => c.trim());
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue;
+          if (!inTable) {
+            inTable = true;
+            html += '<div class="table-wrap"><table><thead><tr>' + cells.map(c => `<th>${inlineFmt(c)}</th>`).join('') + '</tr></thead><tbody>';
+          } else {
+            html += '<tr>' + cells.map(c => `<td>${inlineFmt(c)}</td>`).join('') + '</tr>';
+          }
+          continue;
+        } else { closeTable(); }
+        if (line.startsWith('### ')) { closeLists(); html += `<h3 class="text-sky-700 dark:text-sky-300 border-b border-slate-200 dark:border-slate-800 pb-1">${inlineFmt(line.slice(4))}</h3>`; continue; }
+        if (line.startsWith('## ')) { closeLists(); html += `<h3 class="text-sky-700 dark:text-sky-300 text-lg border-b border-slate-200 dark:border-slate-800 pb-1">${inlineFmt(line.slice(3))}</h3>`; continue; }
+        if (line.startsWith('#### ')) { closeLists(); html += `<h4 class="text-sky-600 dark:text-sky-400">${inlineFmt(line.slice(5))}</h4>`; continue; }
+        if (line.startsWith('> ')) { closeLists(); html += `<blockquote>${inlineFmt(line.slice(2))}</blockquote>`; continue; }
+        if (/^[-*•]\s+/.test(line)) {
+          if (inOl) { html += '</ol>'; inOl = false; }
+          if (!inUl) { html += '<ul>'; inUl = true; }
+          html += `<li>${inlineFmt(line.replace(/^[-*•]\s+/, ''))}</li>`;
+          continue;
+        }
+        if (/^\d+\.\s+/.test(line)) {
+          if (inUl) { html += '</ul>'; inUl = false; }
+          if (!inOl) { html += '<ol>'; inOl = true; }
+          html += `<li>${inlineFmt(line.replace(/^\d+\.\s+/, ''))}</li>`;
+          continue;
+        }
+        closeLists();
+        html += `<p>${inlineFmt(line)}</p>`;
+      }
+      closeLists(); closeTable();
+      return html;
+    }
+
+    // ---------- 9:16 HD INFOGRAPHIC CANVAS ENGINE ----------
+    const IG_THEMES = {
+      ege: { bg1: '#071326', bg2: '#0c2748', accent: '#38bdf8', gold: '#fbbf24', cardBg: 'rgba(15, 35, 66, 0.86)', border: 'rgba(56, 189, 248, 0.45)', text: '#f8fafc', muted: '#bae6fd' },
+      mermer: { bg1: '#f8f5ef', bg2: '#ebe3d5', accent: '#0369a1', gold: '#b45309', cardBg: 'rgba(255, 255, 255, 0.92)', border: 'rgba(180, 83, 9, 0.35)', text: '#1e293b', muted: '#475569' },
+      gece: { bg1: '#09090b', bg2: '#18181b', accent: '#f59e0b', gold: '#fbbf24', cardBg: 'rgba(28, 25, 23, 0.90)', border: 'rgba(245, 158, 11, 0.45)', text: '#fafaf9', muted: '#d6d3d1' },
+      muze: { bg1: '#0f172a', bg2: '#1e1b4b', accent: '#2dd4bf', gold: '#f472b6', cardBg: 'rgba(30, 41, 59, 0.86)', border: 'rgba(45, 212, 191, 0.42)', text: '#f8fafc', muted: '#cbd5e1' }
+    };
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+      const words = String(text || '').split(/\s+/);
+      let line = '', lineCount = 0;
+      for (let n = 0; n < words.length; n++) {
+        const testLine = line + (line ? ' ' : '') + words[n];
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lineCount++;
+          if (lineCount >= maxLines) { ctx.fillText(line + '...', x, y); return y + lineHeight; }
+          ctx.fillText(line, x, y); line = words[n]; y += lineHeight;
+        } else { line = testLine; }
+      }
+      if (line) { ctx.fillText(line, x, y); y += lineHeight; }
+      return y;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    }
+
+    function renderInfographicCanvas() {
+      const canvas = document.getElementById('infographicCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 1080, H = 1920;
+      const th = IG_THEMES[state.igTheme] || IG_THEMES.ege;
+      const d = state.igData || SAMPLE_INFOGRAPHIC;
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, th.bg1); grad.addColorStop(1, th.bg2);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      ctx.strokeStyle = th.accent; ctx.globalAlpha = 0.08; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(W / 2, 420, 340, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(W / 2, 420, 260, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      drawRoundRect(ctx, 90, 72, W - 180, 56, 28);
+      ctx.fillStyle = th.cardBg; ctx.fill();
+      ctx.strokeStyle = th.border; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = th.accent; ctx.font = '700 24px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(d.era || 'TARİH & MİMARİ REHBERİ').toUpperCase(), W / 2, 108);
+      ctx.restore();
+
+      ctx.fillStyle = th.text; ctx.textAlign = 'center'; ctx.font = '800 66px Inter, sans-serif';
+      ctx.fillText(String(d.title || 'YAPI REHBERİ').slice(0, 26), W / 2, 212);
+      ctx.fillStyle = th.muted; ctx.font = '600 26px Inter, sans-serif';
+      ctx.fillText(String(d.subtitle || '').slice(0, 52), W / 2, 262);
+
+      const heroX = 90, heroY = 305, heroW = W - 180, heroH = 380;
+      ctx.save();
+      drawRoundRect(ctx, heroX, heroY, heroW, heroH, 32);
+      ctx.clip();
+      if (state.igPhotoImg) {
+        const img = state.igPhotoImg;
+        const scale = Math.max(heroW / img.width, heroH / img.height);
+        const dw = img.width * scale, dh = img.height * scale;
+        ctx.drawImage(img, heroX + (heroW - dw) / 2, heroY + (heroH - dh) / 2, dw, dh);
+        const overlay = ctx.createLinearGradient(0, heroY + 180, 0, heroY + heroH);
+        overlay.addColorStop(0, 'rgba(0,0,0,0)'); overlay.addColorStop(1, 'rgba(0,0,0,0.72)');
+        ctx.fillStyle = overlay; ctx.fillRect(heroX, heroY, heroW, heroH);
+      } else {
+        const hg = ctx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+        hg.addColorStop(0, th.accent); hg.addColorStop(1, th.bg1);
+        ctx.fillStyle = hg; ctx.globalAlpha = 0.25; ctx.fillRect(heroX, heroY, heroW, heroH); ctx.globalAlpha = 1;
+        ctx.strokeStyle = th.accent; ctx.lineWidth = 4;
+        for (let k = -2; k <= 2; k++) {
+          const cx = W / 2 + k * 110, topY = heroY + 75 + Math.abs(k) * 32;
+          ctx.beginPath(); ctx.moveTo(cx, topY); ctx.lineTo(cx - 28, heroY + heroH - 95); ctx.lineTo(cx + 28, heroY + heroH - 95); ctx.closePath(); ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(W / 2, heroY + 215, 76, Math.PI, 0); ctx.strokeStyle = th.gold; ctx.lineWidth = 5; ctx.stroke();
+      }
+      ctx.restore();
+
+      drawRoundRect(ctx, heroX, heroY, heroW, heroH, 32);
+      ctx.strokeStyle = th.border; ctx.lineWidth = 3; ctx.stroke();
+
+      drawRoundRect(ctx, W / 2 - 280, heroY + heroH - 68, 560, 50, 25);
+      ctx.fillStyle = th.bg1; ctx.fill(); ctx.strokeStyle = th.accent; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = th.gold; ctx.font = '800 24px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(String(d.heroLabel || 'ÖNE ÇIKAN DETAY'), W / 2, heroY + heroH - 35);
+
+      const boxes = (d.boxes || []).slice(0, 5);
+      const startY = 740, boxH = 174, gap = 26;
+      if (boxes.length) {
+        ctx.strokeStyle = th.accent; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(138, heroY + heroH);
+        ctx.lineTo(138, startY + (boxes.length - 1) * (boxH + gap) + boxH / 2); ctx.stroke();
+      }
+
+      boxes.forEach((b, idx) => {
+        const y = startY + idx * (boxH + gap), bx = 188, bw = W - 278;
+        ctx.beginPath(); ctx.arc(138, y + boxH / 2, 24, 0, Math.PI * 2);
+        ctx.fillStyle = th.accent; ctx.fill();
+        ctx.fillStyle = '#071326'; ctx.font = '800 24px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(String(idx + 1), 138, y + boxH / 2 + 8);
+        ctx.strokeStyle = th.accent; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(162, y + boxH / 2); ctx.lineTo(bx - 6, y + boxH / 2); ctx.stroke();
+        drawRoundRect(ctx, bx, y, bw, boxH, 24);
+        ctx.fillStyle = th.cardBg; ctx.fill(); ctx.strokeStyle = th.border; ctx.lineWidth = 2; ctx.stroke();
+        ctx.textAlign = 'left'; ctx.fillStyle = th.accent; ctx.font = '800 25px Inter, sans-serif';
+        ctx.fillText(String(b.label || '').toUpperCase(), bx + 32, y + 48);
+        ctx.fillStyle = th.text; ctx.font = '500 28px Inter, sans-serif';
+        wrapCanvasText(ctx, b.value || '', bx + 32, y + 92, bw - 64, 38, 2);
+      });
+
+      if (d.footerNote) {
+        ctx.fillStyle = th.muted; ctx.textAlign = 'center'; ctx.font = '600 24px Inter, sans-serif';
+        ctx.fillText(String(d.footerNote), W / 2, 1745);
+      }
+
+      drawRoundRect(ctx, 290, 1790, 500, 76, 38);
+      ctx.fillStyle = 'rgba(7, 11, 20, 0.92)'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.font = 'italic 800 32px Inter, sans-serif'; ctx.fillStyle = '#0ea5e9'; ctx.fillText('b', 345, 1839);
+      ctx.font = '800 30px Inter, sans-serif'; ctx.fillStyle = '#ffffff'; ctx.fillText('AY', 368, 1839);
+      ctx.font = '600 24px Inter, sans-serif'; ctx.fillStyle = '#bae6fd'; ctx.fillText('•  by Aytunç YILDIZ', 428, 1837);
+
+      const det = document.getElementById('infographicDetails');
+      det.innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-night-800 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">${escapeHtml(d.era || '')}</div>
+          <h3 class="text-lg font-extrabold">${escapeHtml(d.title || '')}</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(d.subtitle || '')}</p>
+        </div>
+        <div class="space-y-2">
+          ${boxes.map((b, i) => `
+            <div class="p-3 rounded-xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 flex gap-3 items-start">
+              <span class="w-6 h-6 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${i + 1}</span>
+              <div>
+                <div class="text-xs font-bold text-sky-700 dark:text-sky-300">${escapeHtml(b.label)}</div>
+                <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">${escapeHtml(b.value)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        ${d.footerNote ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-700 dark:text-amber-300">${escapeHtml(d.footerNote)}</div>` : ''}
+      `;
+    }
+
+    // ---------- TIME CALC ----------
+    function calcEndTime(startStr, hours) {
+      const parts = (startStr || '09:00').split(':');
+      const sh = parseInt(parts[0] || '9', 10), sm = parseInt(parts[1] || '0', 10);
+      const totalMins = (sh * 60 + sm + Math.round(hours * 60)) % (24 * 60);
+      return `${String(Math.floor(totalMins / 60)).padStart(2, '0')}:${String(totalMins % 60).padStart(2, '0')}`;
+    }
+    function updateTourWindowBadge() {
+      const end = calcEndTime(state.tourStart, state.tourHours);
+      document.getElementById('tourWindowPreview').textContent = `${state.tourStart} → ${end} (${state.tourHours} Saat)`;
+    }
+
+    // ---------- GEMINI CALL (MULTI-MODEL CASCADE + 503/HIGH-DEMAND AUTO-RETRY) ----------
+    let cachedAutoModel = null;
+    let cachedModelPool = [];
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    async function discoverGeminiModelPool(key) {
+      if (cachedModelPool.length) return cachedModelPool;
+      try {
+        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+          headers: { 'x-goog-api-key': key }
+        });
+        if (!res.ok) return [];
+        const data = await res.json();
+        const models = (data.models || []).filter(m =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          /^models\/gemini-/i.test(m.name) &&
+          !/(embedding|tts|image|audio|vision|aqa|robotics|computer-use)/i.test(m.name)
+        );
+        models.sort((a, b) => {
+          const aFlash = /flash/i.test(a.name) ? 1 : 0;
+          const bFlash = /flash/i.test(b.name) ? 1 : 0;
+          if (aFlash !== bFlash) return bFlash - aFlash;
+          return b.name.localeCompare(a.name, undefined, { numeric: true });
+        });
+        cachedModelPool = models.map(m => m.name.replace(/^models\//, ''));
+        return cachedModelPool;
+      } catch (e) { return []; }
+    }
+
+    async function requestDirectGemini(modelName, prompt, wantSearch, key) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent`;
+      const body = {
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 8192, temperature: 0.4 }
+      };
+      if (wantSearch) body.tools = [{ google_search: {} }];
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      });
+      const data = await res.json();
+      return { ok: res.ok, status: res.status, data };
+    }
+
+    async function callGemini(prompt, useSearch) {
+      const selectedModel = state.settings.model || 'auto';
+      const wantSearch = Boolean(useSearch && state.settings.searchGrounding);
+
+      const isHostedHttp = location.protocol === 'https:' && !location.hostname.includes('googleusercontent') && !location.hostname.includes('sandbox');
+      if (isHostedHttp && !state.settings.apiKey) {
+        const res = await fetch('/api/gemini', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, model: selectedModel, useSearch: wantSearch })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Vercel API hatası');
+        return { text: data.text, truncated: Boolean(data.truncated) };
+      }
+
+      const key = (state.settings.apiKey || '').trim();
+      if (!key) throw new Error('NO_API_KEY');
+
+      const candidates = [];
+      if (selectedModel !== 'auto') candidates.push(selectedModel);
+      if (cachedAutoModel && !candidates.includes(cachedAutoModel)) candidates.push(cachedAutoModel);
+      ['gemini-3.5-flash-lite', 'gemini-flash-latest', 'gemini-2.0-flash'].forEach(m => {
+        if (!candidates.includes(m)) candidates.push(m);
+      });
+
+      const pool = await discoverGeminiModelPool(key);
+      pool.slice(0, 6).forEach(m => { if (!candidates.includes(m)) candidates.push(m); });
+
+      let lastErr = 'Bilinmeyen API hatası';
+      const loadingEl = document.getElementById('loadingText');
+
+      for (let idx = 0; idx < candidates.length; idx++) {
+        const modelName = candidates[idx];
+        if (idx > 0 && loadingEl) {
+          loadingEl.textContent = `Sunucu yoğun, yedek modele geçiliyor (${modelName})...`;
+        }
+
+        let resp = await requestDirectGemini(modelName, prompt, wantSearch, key);
+
+        // Retry once after 1.5s if temporary 503/high demand
+        if (!resp.ok && (resp.status === 503 || resp.status === 500 || /high demand|overloaded|temporarily|unavailable/i.test(resp.data?.error?.message || ''))) {
+          await sleep(1500);
+          resp = await requestDirectGemini(modelName, prompt, wantSearch, key);
+        }
+
+        // If 429/search error while searchGrounding on, retry without search tool
+        if (!resp.ok && wantSearch && (resp.status === 429 || /quota|search|tool|grounding/i.test(resp.data?.error?.message || ''))) {
+          resp = await requestDirectGemini(modelName, prompt, false, key);
+        }
+
+        if (resp.ok) {
+          if (selectedModel === 'auto') cachedAutoModel = modelName;
+          const cand = resp.data?.candidates?.[0];
+          const text = cand?.content?.parts?.map(p => p.text || '').join('\n').trim();
+          if (text) return { text, truncated: cand?.finishReason === 'MAX_TOKENS' };
+        }
+
+        lastErr = resp.data?.error?.message || `HTTP ${resp.status}`;
+        // Only cascade on model/demand/quota errors; stop immediately on invalid API key (401/403)
+        if (resp.status === 401 || resp.status === 403 || /api key not valid/i.test(lastErr)) {
+          break;
+        }
+      }
+
+      throw new Error(lastErr);
+    }
+
+    // ---------- CACHE KEY HELPER ----------
+    function makeCacheKey(mod, depth, query, extra) {
+      if (mod === 'r') return `r|${extra.start}|${extra.hours}|${(extra.program || query).slice(0, 120)}`;
+      return `${mod}|${depth}|${String(query || '').toLowerCase().trim()}`;
+    }
+
+    // ---------- EXECUTE MODULE QUERY ----------
+    async function executeQuery(forceFresh) {
+      if (state.busy) return;
+      let raw = document.getElementById('queryInput').value.trim();
+      const tourProg = document.getElementById('tourProgramText').value.trim();
+
+      if (raw) {
+        const quickMatch = raw.match(/^(?:özet|ozet)\s+(.+)$/i);
+        const shortMatch = raw.match(/^([bymkhsri])(!)?\s+(.+)$/i);
+        if (quickMatch) {
+          state.depth = 'quick'; raw = quickMatch[1].trim(); renderDepthButtons();
+        } else if (shortMatch) {
+          state.module = shortMatch[1].toLowerCase();
+          if (shortMatch[2] === '!') state.depth = 'quick';
+          raw = shortMatch[3].trim();
+          renderModuleTabs(); renderDepthButtons(); toggleModulePanels();
+        }
+      }
+
+      if (state.module === 'r' && !raw && !tourProg) {
+        showToast('Lütfen .docx yükleyin veya tur programını yapıştırın.');
+        return;
+      }
+      if (state.module !== 'r' && !raw) {
+        showToast('Lütfen bir yer, yapı, müze veya kişi adı yazın.');
+        return;
+      }
+
+      const modObj = MODULES.find(m => m.id === state.module);
+      const cacheKey = makeCacheKey(state.module, state.depth, raw, { start: state.tourStart, hours: state.tourHours, program: tourProg });
+
+      // Check zero-quota cache first (unless forceFresh)
+      if (!forceFresh && state.cache[cacheKey]) {
+        const cachedCard = state.cache[cacheKey];
+        document.getElementById('continueBanner').classList.add('hidden');
+        showCard(cachedCard, 'Önbellek (0 Kota)');
+        showToast('Önbellekten anında yüklendi (0 kota harcandı).');
+        return;
+      }
+
+      state.busy = true;
+      document.getElementById('runBtn').disabled = true;
+      const loadingBox = document.getElementById('loadingBox');
+      const resultCard = document.getElementById('resultCard');
+      loadingBox.classList.remove('hidden');
+      resultCard.classList.add('hidden');
+      document.getElementById('continueBanner').classList.add('hidden');
+      document.getElementById('loadingText').textContent = `"${raw || 'Tur Programı'}" için ${modObj.full} hazırlanıyor...`;
+
+      const prompt = buildPrompt(state.module, raw || 'Tur Programı', state.depth, {
+        start: state.tourStart, hours: state.tourHours, program: tourProg
+      });
+      state.lastPrompt = prompt;
+
+      try {
+        // Fetch free live 4-day weather in parallel for Haber (h) module
+        const weatherPromise = state.module === 'h' ? fetchFreeOpenMeteoWeather(raw) : Promise.resolve(null);
+        const [aiRes, weatherMd] = await Promise.all([callGemini(prompt, modObj.search), weatherPromise]);
+
+        let finalText = aiRes.text;
+        if (weatherMd) {
+          finalText = weatherMd + '\n\n' + finalText;
+        }
+
+        if (state.module === 'i') {
+          let parsed = null;
+          try {
+            const jsonMatch = finalText.match(/\{[\s\S]*\}/);
+            parsed = JSON.parse(jsonMatch ? jsonMatch[0] : finalText);
+          } catch (e) {
+            parsed = {
+              title: raw.toUpperCase().slice(0, 24),
+              subtitle: 'TURİST REHBERİ 9:16 BİLGİ KARTI',
+              era: 'SAHA ÖZETİ',
+              heroLabel: raw.toUpperCase(),
+              boxes: [{ label: 'ÖZET', value: finalText.slice(0, 120) }],
+              footerNote: 'by Aytunç YILDIZ'
+            };
+          }
+          state.igData = parsed;
+          const card = {
+            id: 'card-' + Date.now(),
+            folder: state.folders[0] || 'Genel',
+            module: 'i',
+            title: `${parsed.title} — 9:16 İnfografik`,
+            query: raw,
+            createdAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+            content: `${parsed.title}\n${parsed.subtitle}\n\n` + (parsed.boxes || []).map((b, i) => `${i + 1}. ${b.label}: ${b.value}`).join('\n'),
+            igData: parsed
+          };
+          state.cache[cacheKey] = card;
+          safeSet('bay_cache', state.cache);
+          showCard(card, 'Canlı AI');
+        } else {
+          const card = {
+            id: 'card-' + Date.now(),
+            folder: state.folders[0] || 'Genel',
+            module: state.module,
+            title: `${raw || 'Tur Ön Raporu'} — ${modObj.label}${state.module === 'r' ? ` (${state.tourHours} Saat)` : ''}`,
+            query: raw,
+            createdAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+            content: finalText
+          };
+          state.cache[cacheKey] = card;
+          safeSet('bay_cache', state.cache);
+          state.lastTruncated = aiRes.truncated;
+          document.getElementById('continueBanner').classList.toggle('hidden', !aiRes.truncated);
+          showCard(card, weatherMd ? 'Canlı AI + Open-Meteo' : 'Canlı AI');
+        }
+      } catch (err) {
+        const low = (raw || '').toLowerCase();
+        const found = state.savedCards.find(c => c.title.toLowerCase().includes(low) || (c.query || '').toLowerCase().includes(low));
+        if (state.module === 'i' && low.includes('milano')) {
+          state.igData = SAMPLE_INFOGRAPHIC;
+          showCard({
+            id: 'sample-ig-milano', folder: 'İtalya Turu', module: 'i',
+            title: 'Milano Katedrali — 9:16 İnfografik', query: 'Milano Katedrali',
+            createdAt: 'Hazır Örnek', content: 'Milano Katedrali 9:16 İnfografik', igData: SAMPLE_INFOGRAPHIC
+          }, 'Hazır Örnek');
+        } else if (found && err.message === 'NO_API_KEY') {
+          showCard(found, 'Çevrimdışı Çanta');
+          showToast('Çevrimdışı çantanızdan yüklendi.');
+        } else {
+          const msg = err.message === 'NO_API_KEY'
+            ? `### Canlı Gemini Bağlantısı Hazır Değil\n\nSağ üstteki **Ayarlar** butonundan Gemini API anahtarınızı (\`AQ.Ab...\`) girin veya Vercel ortam değişkenine \`GEMINI_API_KEY\` ekleyin.`
+            : `### Bağlantı Hatası\n\nCanlı API isteği tamamlanamadı: \`${err.message}\`\n\n- **Ayarlar > Ücretli Arama** seçeneğinin kapalı olduğundan emin olun.\n- Tek tıkla **Gemini Pro'ya Aktar** butonunu kullanabilirsiniz.`;
+          showCard({
+            id: 'notice-' + Date.now(), folder: 'Genel', module: state.module,
+            title: raw || 'Bağlantı Bilgisi', query: raw, createdAt: 'Bilgi', content: msg
+          }, 'Bilgi');
+        }
+      } finally {
+        state.busy = false;
+        document.getElementById('runBtn').disabled = false;
+        loadingBox.classList.add('hidden');
+        resultCard.classList.remove('hidden');
+      }
+    }
+
+    function showCard(card, sourceLabel) {
+      state.currentCard = card;
+      const modObj = MODULES.find(m => m.id === card.module) || MODULES[0];
+      document.getElementById('resBadge').textContent = modObj.label;
+      document.getElementById('resTitle').textContent = card.title;
+      const srcEl = document.getElementById('resSourceTag');
+      srcEl.textContent = sourceLabel || card.createdAt || 'Hazır';
+      srcEl.classList.remove('hidden');
+
+      const textBody = document.getElementById('textResultBody');
+      const igBody = document.getElementById('infographicResultBody');
+      if (card.module === 'i' && card.igData) {
+        state.igData = card.igData;
+        textBody.classList.add('hidden');
+        igBody.classList.remove('hidden');
+        renderInfographicCanvas();
+      } else {
+        igBody.classList.add('hidden');
+        textBody.classList.remove('hidden');
+        textBody.innerHTML = renderMarkdown(card.content);
+      }
+    }
+
+    // ---------- RENDER UI HELPERS ----------
+    function renderModuleTabs() {
+      const wrap = document.getElementById('moduleTabs');
+      wrap.innerHTML = MODULES.map(m => {
+        const active = state.module === m.id;
+        return `
+          <button type="button" data-mod="${m.id}" class="mod-tab flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border text-xs font-semibold transition ${
+            active
+              ? 'bg-sky-600 text-white border-sky-500 shadow-sm'
+              : 'bg-slate-50 dark:bg-night-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-500'
+          }">
+            <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+            <span class="truncate max-w-full text-[11px]">${m.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+      wrap.querySelectorAll('.mod-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.module = btn.dataset.mod;
+          renderModuleTabs();
+          toggleModulePanels();
+        });
+      });
+    }
+
+    function toggleModulePanels() {
+      const modObj = MODULES.find(m => m.id === state.module);
+      document.getElementById('queryInput').placeholder = modObj.placeholder;
+      document.getElementById('runBtnLabel').textContent = state.module === 'r' ? `${state.tourHours} Saatlik Full Plan` : state.module === 'i' ? '9:16 Üret' : 'Getir';
+      document.getElementById('tourReportPanel').classList.toggle('hidden', state.module !== 'r');
+      document.getElementById('infographicControls').classList.toggle('hidden', state.module !== 'i');
+    }
+
+    function renderDepthButtons() {
+      const fullBtn = document.getElementById('depthFullBtn');
+      const quickBtn = document.getElementById('depthQuickBtn');
+      if (state.depth === 'full') {
+        fullBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-night-900 text-sky-600 dark:text-sky-400 shadow-sm transition';
+        quickBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-1 transition';
+      } else {
+        quickBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 shadow-sm flex items-center gap-1 transition';
+        fullBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition';
+      }
+    }
+
+    function switchView(v) {
+      state.view = v;
+      ['cockpit', 'bag', 'tools'].forEach(id => document.getElementById('view-' + id).classList.toggle('hidden', id !== v));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const act = btn.dataset.view === v;
+        btn.className = btn.className.replace(/bg-sky-600 text-white|text-slate-600 dark:text-slate-300/g, '').trim();
+        if (act) btn.classList.add('bg-sky-600', 'text-white');
+        else btn.classList.add('text-slate-600', 'dark:text-slate-300');
+      });
+      if (v === 'bag') renderBag();
+    }
+
+    function renderBag() {
+      document.getElementById('bagCountDesk').textContent = state.savedCards.length;
+      document.getElementById('bagCountMob').textContent = state.savedCards.length;
+      const pills = document.getElementById('folderPills');
+      pills.innerHTML = ['Tümü', ...state.folders].map(f => {
+        const act = state.activeFolder === f;
+        return `<button type="button" data-folder="${escapeHtml(f)}" class="folder-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+          act ? 'bg-sky-600 text-white border-sky-500' : 'bg-white dark:bg-night-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-sky-500'
+        }">${escapeHtml(f)}</button>`;
+      }).join('');
+      pills.querySelectorAll('.folder-pill').forEach(b => b.addEventListener('click', () => { state.activeFolder = b.dataset.folder; renderBag(); }));
+
+      const list = state.activeFolder === 'Tümü' ? state.savedCards : state.savedCards.filter(c => c.folder === state.activeFolder);
+      const grid = document.getElementById('savedCardsGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-500">Bu klasörde henüz kayıtlı kart yok.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(c => {
+        const modObj = MODULES.find(m => m.id === c.module) || MODULES[0];
+        return `
+          <div class="rounded-2xl bg-white dark:bg-night-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between gap-3 hover:border-sky-500/60 transition">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">${modObj.label}</span>
+                <span class="text-[10px] font-medium text-slate-400">${escapeHtml(c.folder)}</span>
+              </div>
+              <h4 class="font-bold text-sm">${escapeHtml(c.title)}</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-3">${escapeHtml(String(c.content || '').replace(/[#*|>`]/g, '').slice(0, 140))}...</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button type="button" data-open-id="${c.id}" class="open-card-btn px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold transition">Aç</button>
+              <button type="button" data-del-id="${c.id}" class="del-card-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-rose-500 transition">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('.open-card-btn').forEach(btn => btn.addEventListener('click', () => {
+        const c = state.savedCards.find(x => x.id === btn.dataset.openId);
+        if (c) { state.module = c.module; renderModuleTabs(); toggleModulePanels(); showCard(c, 'Çevrimdışı Çanta'); switchView('cockpit'); }
+      }));
+      grid.querySelectorAll('.del-card-btn').forEach(btn => btn.addEventListener('click', () => {
+        state.savedCards = state.savedCards.filter(x => x.id !== btn.dataset.delId);
+        safeSet('bay_cards', state.savedCards); renderBag(); showToast('Kart çantadan silindi.');
+      }));
+    }
+
+    function applyTheme() {
+      const html = document.documentElement, icon = document.getElementById('themeIcon');
+      if (state.theme === 'dark') { html.classList.add('dark'); icon.setAttribute('data-lucide', 'sun'); }
+      else { html.classList.remove('dark'); icon.setAttribute('data-lucide', 'moon'); }
+      lucide.createIcons();
+    }
+    function updateApiDot() {
+      const dot = document.getElementById('apiDot');
+      const isHosted = location.protocol === 'https:' && !location.hostname.includes('googleusercontent') && !location.hostname.includes('sandbox');
+      dot.className = (state.settings.apiKey || isHosted) ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
+    }
+    function updatePaxUI() {
+      const total = Math.max(1, parseInt(state.totalPax, 10) || 1);
+      state.boardedPax = Math.max(0, Math.min(total, state.boardedPax));
+      document.getElementById('boardedPaxVal').textContent = state.boardedPax;
+      const pct = Math.round((state.boardedPax / total) * 100);
+      document.getElementById('paxProgressBar').style.width = pct + '%';
+      const left = total - state.boardedPax;
+      document.getElementById('paxStatusText').textContent = left === 0 ? 'Tüm yolcular tamam! Hareket edebilirsiniz.' : `${left} yolcu bekleniyor (%${pct} tamamlandı).`;
+    }
+    function updateMeetingCountdown() {
+      const val = document.getElementById('meetingTimeInput').value;
+      if (!val) return;
+      const [h, m] = val.split(':').map(Number);
+      const now = new Date(), target = new Date();
+      target.setHours(h, m, 0, 0);
+      if (target < now) target.setDate(target.getDate() + 1);
+      const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+      const dh = Math.floor(diffSec / 3600), dm = Math.floor((diffSec % 3600) / 60), ds = diffSec % 60;
+      document.getElementById('meetingCountdownVal').textContent = dh > 0 ? `${dh}s ${String(dm).padStart(2, '0')}dk` : `${String(dm).padStart(2, '0')}:${String(ds).padStart(2, '0')}`;
+    }
+    function renderDriverTimer() {
+      const s = Math.max(0, state.driverSeconds);
+      const hh = String(Math.floor(s / 3600)).padStart(2, '0'), mm = String(Math.floor((s % 3600) / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+      const el = document.getElementById('driverTimerDisplay');
+      el.textContent = `${hh}:${mm}:${ss}`;
+      el.className = s < 1800 && state.driverMode === 'drive'
+        ? 'text-4xl font-extrabold tracking-tight tabular-nums text-rose-500'
+        : state.driverMode === 'break'
+          ? 'text-4xl font-extrabold tracking-tight tabular-nums text-amber-500'
+          : 'text-4xl font-extrabold tracking-tight tabular-nums text-sky-600 dark:text-sky-400';
+    }
+    function copyText(txt, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(toastMsg || 'Panoya kopyalandı!')).catch(() => fallbackCopy(txt, toastMsg));
+      } else { fallbackCopy(txt, toastMsg); }
+    }
+    function fallbackCopy(txt, toastMsg) {
+      const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); showToast(toastMsg || 'Panoya kopyalandı!'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ---------- INIT & EVENTS ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(); updateApiDot(); renderModuleTabs(); renderDepthButtons(); toggleModulePanels();
+      updateTourWindowBadge(); showCard(SAMPLE_CARDS[0], 'Hazır Örnek'); switchView('cockpit');
+      updatePaxUI(); renderDriverTimer(); updateMeetingCountdown();
+      clearInterval(meetingInterval); meetingInterval = setInterval(updateMeetingCountdown, 1000);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+      document.getElementById('themeToggleBtn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; safeSet('bay_theme', state.theme); applyTheme(); });
+      document.getElementById('depthFullBtn').addEventListener('click', () => { state.depth = 'full'; renderDepthButtons(); });
+      document.getElementById('depthQuickBtn').addEventListener('click', () => { state.depth = 'quick'; renderDepthButtons(); });
+
+      const qIn = document.getElementById('queryInput'), clearBtn = document.getElementById('clearQueryBtn');
+      qIn.addEventListener('input', () => clearBtn.classList.toggle('hidden', !qIn.value));
+      qIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') executeQuery(false); });
+      clearBtn.addEventListener('click', () => { qIn.value = ''; clearBtn.classList.add('hidden'); qIn.focus(); });
+      document.getElementById('runBtn').addEventListener('click', () => executeQuery(false));
+      document.getElementById('refreshLiveBtn').addEventListener('click', () => executeQuery(true));
+
+      // Continue truncated long report
+      document.getElementById('continueGenBtn').addEventListener('click', async () => {
+        if (!state.currentCard || state.busy) return;
+        state.busy = true;
+        showToast('Kalan günler tamamlanıyor...');
+        try {
+          const contPrompt = `Önceki yanıtın yarıda kesildi. Aşağıdaki metnin kaldığı yerden, hiçbir günü tekrarlamadan SON GÜNE KADAR eksiksiz devam et ve raporu tamamla:\n\nSON KISIM:\n${state.currentCard.content.slice(-1500)}`;
+          const res = await callGemini(contPrompt, false);
+          state.currentCard.content += '\n\n' + res.text;
+          document.getElementById('continueBanner').classList.toggle('hidden', !res.truncated);
+          showCard(state.currentCard, 'Tamamlandı');
+        } catch (e) { showToast('Tamamlama hatası: ' + e.message); }
+        finally { state.busy = false; }
+      });
+
+      // Gemini Pro Bridge
+      document.getElementById('geminiProBridgeBtn').addEventListener('click', () => {
+        const q = qIn.value.trim() || state.currentCard?.query || '';
+        const prefix = state.depth === 'quick' ? `${state.module}!` : state.module;
+        const prog = state.module === 'r' ? `\n\nBaşlangıç: ${state.tourStart}, Günlük Plan: ${state.tourHours} Saat\n` + document.getElementById('tourProgramText').value.trim() : '';
+        copyText(`${prefix} ${q}${prog}`, 'Gemini Pro komutu kopyalandı! Gemini sohbetine yapıştırabilirsiniz.');
+      });
+
+      // Sample chips
+      document.querySelectorAll('.sample-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.module = chip.dataset.mod; qIn.value = chip.dataset.sample; clearBtn.classList.remove('hidden');
+          renderModuleTabs(); toggleModulePanels();
+          if (state.module === 'i') {
+            state.igData = SAMPLE_INFOGRAPHIC;
+            showCard({ id: 'sample-ig-milano', folder: 'İtalya Turu', module: 'i', title: 'Milano Katedrali — 9:16 İnfografik', query: 'Milano Katedrali', createdAt: 'Hazır Örnek', content: 'Milano Katedrali 9:16 İnfografik', igData: SAMPLE_INFOGRAPHIC }, 'Hazır Örnek');
+          } else {
+            const match = SAMPLE_CARDS.find(c => c.query.toLowerCase() === chip.dataset.sample.toLowerCase() || c.title.toLowerCase().includes(chip.dataset.sample.toLowerCase().split(' ')[0]));
+            if (match) showCard(match, 'Hazır Örnek');
+          }
+        });
+      });
+
+      // Tour Report: DOCX (Mammoth.js) + TXT Upload & Custom Hours
+      document.getElementById('tourStartTime').addEventListener('change', (e) => { state.tourStart = e.target.value || '09:00'; updateTourWindowBadge(); });
+      document.getElementById('tourHoursInput').addEventListener('input', (e) => {
+        state.tourHours = Math.max(4, Math.min(20, parseInt(e.target.value, 10) || 12));
+        updateTourWindowBadge(); toggleModulePanels();
+      });
+      document.querySelectorAll('.hour-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.tourHours = parseInt(btn.dataset.hours, 10);
+          document.getElementById('tourHoursInput').value = state.tourHours;
+          document.querySelectorAll('.hour-chip').forEach(c => { c.className = 'hour-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition'; });
+          btn.className = 'hour-chip px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300 transition';
+          updateTourWindowBadge(); toggleModulePanels();
+        });
+      });
+      document.getElementById('tourFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const cleanTitle = file.name.replace(/\.[^.]+$/, '');
+        if (!qIn.value) { qIn.value = cleanTitle; clearBtn.classList.remove('hidden'); }
+        document.getElementById('tourFileLabel').textContent = file.name.slice(0, 24);
+        if (/\.docx$/i.test(file.name)) {
+          try {
+            const buf = await file.arrayBuffer();
+            if (window.mammoth) {
+              const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+              document.getElementById('tourProgramText').value = (res.value || '').trim();
+              showToast(`Word (.docx) eksiksiz okundu! Şimdi saat seçip Full Plan'a basın.`);
+            } else {
+              showToast('Word okuyucu yüklenemedi; metni kopyalayıp yapıştırabilirsiniz.');
+            }
+          } catch (err) {
+            showToast('DOCX okuma hatası: ' + err.message);
+          }
+        } else {
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById('tourProgramText').value = String(reader.result || '').trim();
+            showToast(`"${file.name}" yüklendi — şimdi saat seçip Full Plan'a basın.`);
+          };
+          reader.readAsText(file);
+        }
+      });
+
+      // Infographic theme & photo
+      document.querySelectorAll('.ig-theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.igTheme = btn.dataset.igTheme;
+          document.querySelectorAll('.ig-theme-btn').forEach(b => { b.className = 'ig-theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700'; });
+          btn.className = 'ig-theme-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300';
+          renderInfographicCanvas();
+        });
+      });
+      document.getElementById('igPhotoInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => { state.igPhotoImg = img; document.getElementById('igPhotoLabel').textContent = 'Fotoğraf Eklendi'; renderInfographicCanvas(); showToast('Fotoğraf 9:16 karta yerleştirildi!'); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      document.getElementById('downloadIgPngBtn').addEventListener('click', () => {
+        const canvas = document.getElementById('infographicCanvas');
+        const link = document.createElement('a');
+        link.download = `bAY-${(state.igData?.title || 'infografik').toLowerCase().replace(/[^a-z0-9]+/g, '-')}-9x16.png`;
+        link.href = canvas.toDataURL('image/png'); link.click(); showToast('9:16 HD PNG indiriliyor...');
+      });
+      document.getElementById('redrawIgBtn').addEventListener('click', () => { renderInfographicCanvas(); showToast('Kart yenilendi.'); });
+
+      // WhatsApp Copy
+      document.getElementById('copyWhatsappBtn').addEventListener('click', () => {
+        const c = state.currentCard; if (!c) return;
+        copyText(`*${c.title}*\n\n${c.content}\n\n— _by Aytunç YILDIZ_`, 'WhatsApp için kopyalandı!');
+      });
+
+      // Teleprompter
+      const tpModal = document.getElementById('teleprompterModal'), tpContent = document.getElementById('tpContent');
+      document.getElementById('openTeleprompterBtn').addEventListener('click', () => {
+        document.getElementById('tpTitle').textContent = state.currentCard?.title || 'Teleprompter';
+        tpContent.innerHTML = renderMarkdown(state.currentCard?.content || '');
+        tpContent.scrollTop = 0; tpModal.classList.remove('hidden');
+      });
+      document.getElementById('closeTeleprompterBtn').addEventListener('click', () => {
+        clearInterval(tpInterval); state.tpPlaying = false; document.getElementById('tpPlayLabel').textContent = 'Otomatik Kaydır'; tpModal.classList.add('hidden');
+      });
+      document.getElementById('tpFontPlus').addEventListener('click', () => { tpContent.style.fontSize = Math.min(48, parseInt(tpContent.style.fontSize || '26', 10) + 3) + 'px'; });
+      document.getElementById('tpFontMinus').addEventListener('click', () => { tpContent.style.fontSize = Math.max(16, parseInt(tpContent.style.fontSize || '26', 10) - 3) + 'px'; });
+      document.getElementById('tpPlayBtn').addEventListener('click', () => {
+        if (state.tpPlaying) { clearInterval(tpInterval); state.tpPlaying = false; document.getElementById('tpPlayLabel').textContent = 'Otomatik Kaydır'; }
+        else {
+          state.tpPlaying = true; document.getElementById('tpPlayLabel').textContent = 'Duraklat';
+          clearInterval(tpInterval);
+          tpInterval = setInterval(() => { tpContent.scrollTop += parseInt(document.getElementById('tpSpeedSlider').value, 10) || 2; }, 45);
+        }
+      });
+
+      // Save to Bag Modal
+      document.getElementById('saveToBagBtn').addEventListener('click', () => {
+        document.getElementById('saveFolderSelect').innerHTML = state.folders.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+        document.getElementById('saveModal').classList.remove('hidden');
+      });
+      document.getElementById('cancelSaveModalBtn').addEventListener('click', () => document.getElementById('saveModal').classList.add('hidden'));
+      document.getElementById('confirmSaveModalBtn').addEventListener('click', () => {
+        const folder = document.getElementById('saveFolderSelect').value || 'Genel';
+        state.savedCards.unshift({ ...state.currentCard, id: 'card-' + Date.now(), folder });
+        safeSet('bay_cards', state.savedCards);
+        document.getElementById('saveModal').classList.add('hidden');
+        document.getElementById('bagCountDesk').textContent = state.savedCards.length;
+        document.getElementById('bagCountMob').textContent = state.savedCards.length;
+        showToast(`"${folder}" klasörüne kaydedildi!`);
+      });
+
+      // Bag folders & Export
+      document.getElementById('addFolderBtn').addEventListener('click', () => {
+        const inp = document.getElementById('newFolderInput'), name = inp.value.trim();
+        if (!name) return;
+        if (!state.folders.includes(name)) { state.folders.push(name); safeSet('bay_folders', state.folders); }
+        inp.value = ''; renderBag(); showToast(`"${name}" klasörü eklendi.`);
+      });
+      document.getElementById('exportBagBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ folders: state.folders, cards: state.savedCards }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'bAY-tur-cantam-yedek.json'; a.click(); showToast('Tur çantası yedeği indirildi.');
+      });
+
+      // Field Tools
+      document.getElementById('totalPaxInput').addEventListener('input', (e) => { state.totalPax = parseInt(e.target.value, 10) || 1; updatePaxUI(); });
+      document.getElementById('paxPlusBtn').addEventListener('click', () => { state.boardedPax++; updatePaxUI(); });
+      document.getElementById('paxMinusBtn').addEventListener('click', () => { state.boardedPax--; updatePaxUI(); });
+      document.getElementById('resetGroupBtn').addEventListener('click', () => { state.boardedPax = 0; updatePaxUI(); });
+      document.getElementById('meetingTimeInput').addEventListener('change', updateMeetingCountdown);
+
+      document.getElementById('driverStartBtn').addEventListener('click', () => {
+        if (state.driverRunning) { clearInterval(driverInterval); state.driverRunning = false; }
+        else {
+          state.driverRunning = true; clearInterval(driverInterval);
+          driverInterval = setInterval(() => {
+            if (state.driverSeconds > 0) { state.driverSeconds--; renderDriverTimer(); }
+            else { clearInterval(driverInterval); state.driverRunning = false; showToast('Süre doldu! Mola / hareket kontrolü yapın.'); }
+          }, 1000);
+        }
+      });
+      document.getElementById('driverBreakBtn').addEventListener('click', () => {
+        clearInterval(driverInterval); state.driverRunning = false; state.driverMode = 'break'; state.driverSeconds = 45 * 60;
+        document.getElementById('driverModeLabel').textContent = 'Zorunlu Mola Sayacı (45 dk)'; renderDriverTimer();
+      });
+      document.getElementById('driverResetBtn').addEventListener('click', () => {
+        clearInterval(driverInterval); state.driverRunning = false; state.driverMode = 'drive'; state.driverSeconds = 4 * 3600 + 30 * 60;
+        document.getElementById('driverModeLabel').textContent = 'Sürüş Sayacı (4s 30dk)'; renderDriverTimer();
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('settingsBtn').addEventListener('click', () => {
+        document.getElementById('apiKeyInput').value = state.settings.apiKey || '';
+        document.getElementById('modelSelect').value = state.settings.model || 'auto';
+        document.getElementById('searchGroundingCheck').checked = Boolean(state.settings.searchGrounding);
+        document.getElementById('cacheCountInfo').textContent = `Önbellekte ${Object.keys(state.cache).length} kayıt var (0 kota).`;
+        document.getElementById('apiTestResult').classList.add('hidden');
+        settingsModal.classList.remove('hidden');
+      });
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.add('hidden'));
+      document.getElementById('clearCacheBtn').addEventListener('click', () => {
+        state.cache = {}; safeSet('bay_cache', {});
+        document.getElementById('cacheCountInfo').textContent = 'Önbellek temizlendi (0 kayıt).';
+        showToast('Önbellek temizlendi.');
+      });
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings = {
+          apiKey: document.getElementById('apiKeyInput').value.trim(),
+          model: document.getElementById('modelSelect').value,
+          searchGrounding: document.getElementById('searchGroundingCheck').checked
+        };
+        safeSet('bay_settings', state.settings);
+        updateApiDot(); settingsModal.classList.add('hidden'); showToast('Ayarlar kaydedildi.');
+      });
+      document.getElementById('testApiBtn').addEventListener('click', async () => {
+        const box = document.getElementById('apiTestResult');
+        box.className = 'text-xs font-semibold rounded-xl p-2.5 bg-slate-100 dark:bg-night-800 text-slate-600 dark:text-slate-300';
+        box.textContent = 'Bağlantı test ediliyor...'; box.classList.remove('hidden');
+        state.settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+        state.settings.model = document.getElementById('modelSelect').value;
+        state.settings.searchGrounding = document.getElementById('searchGroundingCheck').checked; safeSet('bay_settings', state.settings); updateApiDot();
+        try {
+          const reply = await callGemini('Sadece "OK" yaz.', false);
+          box.className = 'text-xs font-semibold rounded-xl p-2.5 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+          box.textContent = `Bağlantı başarılı! Aktif model: ${cachedAutoModel || state.settings.model} (${reply.text.slice(0, 20)})`;
+        } catch (err) {
+          box.className = 'text-xs font-semibold rounded-xl p-2.5 bg-rose-500/15 text-rose-700 dark:text-rose-300';
+          box.textContent = `Test başarısız: ${err.message}`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
