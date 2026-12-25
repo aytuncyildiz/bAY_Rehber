@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turist Rehberi</title>
+<meta name="theme-color" content="#10243e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="backBtn" class="icon-btn hidden" aria-label="Geri">&#8592;</button>
+  <div class="title-wrap">
+    <h1>Turist Rehberi</h1>
+    <p id="subtitle">Ne araştırmak istersin?</p>
+  </div>
+  <button id="stockBtn" class="icon-btn" aria-label="Stok">Stok</button>
+</header>
+
+<main>
+  <section id="homeView">
+    <div id="offlineNote" class="note hidden">Çevrimdışısın. Yeni araştırma için internet gerekir, stoktakileri okuyabilirsin.</div>
+    <div class="grid" id="moduleGrid"></div>
+    <button id="installBtn" class="primary hidden">Uygulamayı yükle</button>
+  </section>
+
+  <section id="formView" class="hidden">
+    <h2 id="formTitle"></h2>
+    <p id="formDesc" class="muted"></p>
+    <label>Konu
+      <input id="subjectInput" type="text" autocomplete="off" placeholder="">
+    </label>
+    <div id="extraFields"></div>
+    <button id="askBtn" class="primary">Araştır</button>
+    <p id="formError" class="error hidden"></p>
+  </section>
+
+  <section id="loadingView" class="hidden center">
+    <div class="spinner"></div>
+    <p>Araştırılıyor, güncel kaynaklar taranıyor...</p>
+    <p class="muted">Bu biraz sürebilir, ekranı kapatma.</p>
+  </section>
+
+  <section id="answerView" class="hidden">
+    <p id="answerMeta" class="muted"></p>
+    <div id="cardWrap" class="hidden">
+      <canvas id="cardCanvas" width="1080" height="1920"></canvas>
+      <button id="downloadCardBtn" class="primary">Kartı PNG indir</button>
+    </div>
+    <article id="answerBody" class="answer"></article>
+    <div id="sourcesWrap" class="hidden">
+      <h3>Kaynaklar</h3>
+      <ul id="sourcesList"></ul>
+    </div>
+    <div class="actions">
+      <button id="makeCardBtn" class="secondary">İnfografik kart yap</button>
+      <button id="newSearchBtn" class="secondary">Yeni arama</button>
+    </div>
+    <p class="muted" id="savedNote"></p>
+  </section>
+
+  <section id="stockView" class="hidden">
+    <h2>Stok</h2>
+    <p class="muted">Sonuçlar bu telefonda saklanır, çevrimdışı da okunur.</p>
+    <input id="stockSearch" type="search" placeholder="Stokta ara">
+    <div id="stockList"></div>
+  </section>
+</main>
+
+<script src="app.js" defer></script>
+</body>
+</html>
